@@ -1,2 +1,2 @@
 # kenken
-A C++ built Kn
+A C++ built Kenken generator engine
