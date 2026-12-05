@@ -1,7 +1,7 @@
 #pragma once
 
 enum class Difficulty {
-    Easy, 
-    Medium, 
+    Easy,
+    Medium,
     Difficult
 };
