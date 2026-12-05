@@ -1,0 +1,9 @@
+{
+    "[cpp]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "ms-vscode.cpptools"
+    },
+    "C_Cpp.formatting": "clangFormat",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true
+}

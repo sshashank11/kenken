@@ -1,0 +1,29 @@
+# Style for the kenken sources.
+# VS Code applies this on save via the C/C++ extension (C_Cpp.formatting: clangFormat).
+BasedOnStyle: LLVM
+
+IndentWidth: 4
+ColumnLimit: 100
+AccessModifierOffset: -4
+
+# Keep enumerators one-per-line instead of collapsing onto one line.
+AllowShortEnumsOnASingleLine: false
+
+# Inline getters defined inside a class stay on one line; out-of-line
+# bodies (e.g. empty constructors) keep their braces on separate lines.
+AllowShortFunctionsOnASingleLine: InlineOnly
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+
+# Constructor init lists: one member per line, leading comma.
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
+
+# Don't reorder includes - the grouping here is deliberate.
+SortIncludes: false
+
+AlignConsecutiveDeclarations: true
+MaxEmptyLinesToKeep: 2
+PointerAlignment: Left
+ReferenceAlignment: Left
