@@ -1,22 +1,20 @@
 #pragma once
 
 #include <vector>
+
 #include "Cell.hpp"
 
 enum class Operation {
-    None, 
-    Addition, 
+    None,
+    Addition,
     Subtraction,
-    Multiplication, 
-    Division 
+    Multiplication,
+    Division
 };
 
 class Cage {
-    public: 
-        Cage(std::vector<Cell> cells, Operation op, int target); 
+public:
+    Cage(std::vector<Cell> cells, int target, Operation op);
 
-    private: 
-        std::vector<Cell> cells_; 
-        Operation op_; 
-        int target_; 
+private:
 };

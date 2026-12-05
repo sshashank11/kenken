@@ -1,9 +1,12 @@
 #pragma once
 
 
-struct Cell {
-    int x = 0; 
-    int y = 0; 
+struct CellRaw {
+    int x;
+    int y;
+};
 
-    int value = 0; 
+struct Cell {
+    CellRaw loc;
+    int     target;
 };
