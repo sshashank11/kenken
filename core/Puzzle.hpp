@@ -25,7 +25,7 @@ public:
 
 private:
     std::vector<Cage> cages_;
-    std::size_t       size_;
+    std::size_t size_;
 };
 
 
@@ -38,7 +38,7 @@ public:
     const Grid& grid() const { return grid_; }
 
 private:
-    Grid       grid_;
+    Grid grid_;
     PuzzleSize size_;
 };
 

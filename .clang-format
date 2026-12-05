@@ -23,7 +23,10 @@ PackConstructorInitializers: Never
 # Don't reorder includes - the grouping here is deliberate.
 SortIncludes: false
 
-AlignConsecutiveDeclarations: true
+# No column-padding between a declaration's type and name: every major
+# clang-format preset (LLVM, Google, Chromium, Mozilla, WebKit, GNU)
+# leaves this off, and it keeps one-line changes from reflowing neighbours.
+AlignConsecutiveDeclarations: false
 MaxEmptyLinesToKeep: 2
 PointerAlignment: Left
 ReferenceAlignment: Left
