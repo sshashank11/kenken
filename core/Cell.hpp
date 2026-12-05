@@ -8,5 +8,5 @@ struct CellRaw {
 
 struct Cell {
     CellRaw loc;
-    int target;
+    int value;
 };
