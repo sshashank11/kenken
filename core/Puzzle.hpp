@@ -48,8 +48,8 @@ inline Grid<N>::Grid(std::vector<Cage> cages)
     : cages_(std::move(cages))
 {
     for (const auto& cage : cages_) {
-        for (const auto& cell_ : cage::getCells()) {
-            gridValues_[cell.loc.x, cell.loc.y] = target;
+        for (const auto& cell : cage.getCells()) {
+            gridValues_[cell.loc.x][cell.loc.y] = cell.target;
         }
     }
 }
