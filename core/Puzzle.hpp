@@ -1,9 +1,10 @@
 #pragma once
 
 #include <vector>
-#include <cstddef> // for std::size_t
-
+#include <array>
+#include <cstddef>
 #include <utility>
+
 #include "Cage.hpp"
 #include "Difficulty.hpp"
 #include "Cell.hpp"
@@ -16,41 +17,41 @@ enum class PuzzleSize : std::size_t {
 };
 
 
-class Grid {
+template <std::size_t N> class Grid {
 public:
-    explicit Grid(std::vector<Cage> cages, std::size_t size);
+    explicit Grid(std::vector<Cage> cages);
+
+    constexpr std::size_t size() const { return N; }
 
 private:
     std::vector<Cage> cages_;
-    std::size_t size_;
+    std::array<std::array<int, N>, N> gridValues_{};
 };
 
 
-class Puzzle {
+template <std::size_t N> class Puzzle {
 public:
-    explicit Puzzle(std::vector<Cage> cages, PuzzleSize size);
+    explicit Puzzle(std::vector<Cage> cages);
 
     // getter signatures for puzzle size and grid object
-    std::size_t size() const { return static_cast<std::size_t>(size_); }
-    const Grid& grid() const { return grid_; }
+    constexpr std::size_t size() const { return N; }
+    const Grid<N>& grid() const { return grid_; }
+    Grid<N>& grid() { return grid_; }
 
 private:
-    Grid grid_;
-    PuzzleSize size_;
+    Grid<N> grid_;
 };
 
 
-// inline constructors for grid and puzzle
-
-inline Grid::Grid(std::vector<Cage> cages, std::size_t size)
+template <std::size_t N>
+inline Grid<N>::Grid(std::vector<Cage> cages)
     : cages_(std::move(cages))
-    , size_(size)
 {
 }
 
 
-inline Puzzle::Puzzle(std::vector<Cage> cages, PuzzleSize size)
-    : grid_(std::move(cages), static_cast<std::size_t>(size))
-    , size_(size)
+template <std::size_t N>
+inline Puzzle<N>::Puzzle(std::vector<Cage> cages)
+    : grid_(std::move(cages))
 {
 }
