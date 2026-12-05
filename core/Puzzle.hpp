@@ -3,6 +3,7 @@
 #include <vector>
 #include <cstddef> // for std::size_t
 
+#include <utility>
 #include "Cage.hpp"
 #include "Difficulty.hpp"
 #include "Cell.hpp"
