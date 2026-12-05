@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include <utility>
+#include <utility> //std::move and std::pair
 
 #include "Cell.hpp"
 
@@ -21,6 +21,8 @@ public:
         , op_(op)
     {
     }
+
+    const std::vector<Cell>& getCells() const { return cells_; }
 
 private:
     std::vector<Cell> cells_;
