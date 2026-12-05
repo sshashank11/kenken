@@ -9,13 +9,9 @@
 
 // Strongly-typed puzzle sizes
 enum class PuzzleSize : std::size_t {
-    x3 = 3,
     x4 = 4,
     x5 = 5,
     x6 = 6,
-    x7 = 7,
-    x8 = 8,
-    x9 = 9
 };
 
 
