@@ -23,6 +23,7 @@ public:
     }
 
     const std::vector<Cell>& getCells() const { return cells_; }
+    const int& getTarget() const { return target_; }
 
 private:
     std::vector<Cell> cells_;
