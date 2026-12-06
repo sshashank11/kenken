@@ -9,13 +9,7 @@
 #include "Cage.hpp"
 #include "Difficulty.hpp"
 #include "Cell.hpp"
-
-// Strongly-typed puzzle sizes
-enum class PuzzleSize : std::size_t {
-    x4 = 4,
-    x5 = 5,
-    x6 = 6,
-};
+#include "PuzzleSize.hpp"
 
 
 template <PuzzleSize S> class Grid {
@@ -31,7 +25,6 @@ private:
     std::array<std::array<int, N>, N> solutionValues_{};
 };
 
-
 template <PuzzleSize S> class Puzzle {
 public:
     explicit Puzzle(std::vector<Cage> cages);
@@ -45,7 +38,6 @@ private:
     Grid<S> grid_;
 };
 
-
 template <PuzzleSize S>
 inline Grid<S>::Grid(std::vector<Cage> cages)
     : cages_(std::move(cages))
@@ -57,19 +49,18 @@ inline Grid<S>::Grid(std::vector<Cage> cages)
     }
 }
 
-
 template <PuzzleSize S>
 inline Puzzle<S>::Puzzle(std::vector<Cage> cages)
     : grid_(std::move(cages))
 {
 }
 
-
+// getter methods
 template <PuzzleSize S> bool Grid<S>::inBounds(std::size_t x, std::size_t y) const
 {
     return (x < Grid::N) && (y < Grid::N);
 }
-// getter method for value lookup
+
 template <PuzzleSize S> int Grid<S>::valueAt(std::size_t x, std::size_t y) const
 {
     if (!inBounds(x, y))
