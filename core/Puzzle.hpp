@@ -20,8 +20,8 @@ enum class PuzzleSize : std::size_t {
 template <PuzzleSize S> class Grid {
 public:
     explicit Grid(std::vector<Cage> cages);
-
     constexpr std::size_t size() const { return N; }
+    int valueAt(std::size_t x, std::size_t y) const;
 
 private:
     static constexpr std::size_t N = static_cast<std::size_t>(S);
@@ -55,6 +55,10 @@ inline Grid<S>::Grid(std::vector<Cage> cages)
     }
 }
 
+template <PuzzleSize S> int Grid<S>::valueAt(std::size_t x, std::size_t y) const
+{
+    return solutionValues_[x][y];
+}
 
 template <PuzzleSize S>
 inline Puzzle<S>::Puzzle(std::vector<Cage> cages)
