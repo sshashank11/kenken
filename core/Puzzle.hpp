@@ -55,6 +55,7 @@ inline Grid<S>::Grid(std::vector<Cage> cages)
     }
 }
 
+// getter method for value lookup
 template <PuzzleSize S> int Grid<S>::valueAt(std::size_t x, std::size_t y) const
 {
     return solutionValues_[x][y];
