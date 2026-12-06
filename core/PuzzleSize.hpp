@@ -1,3 +1,4 @@
+#pragma once
 #include <cstddef>
 
 enum class PuzzleSize : std::size_t {
