@@ -4,6 +4,13 @@
 #include <functional>
 
 
+struct CellRaw {
+    int x;
+    int y;
+
+    bool operator==(const CellRaw&) const = default;
+};
+
 // custom hash for raw coords
 struct CellRawHash {
     std::size_t operator()(const CellRaw& cell) const noexcept
@@ -13,13 +20,6 @@ struct CellRawHash {
 
         return hx ^ (hy + std::size_t{0x9e3779b9} + (hx << 6) + (hx >> 2));
     }
-};
-
-struct CellRaw {
-    int x;
-    int y;
-
-    bool operator==(const CellRaw&) const = default;
 };
 
 struct Cell {
