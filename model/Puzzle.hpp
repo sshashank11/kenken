@@ -83,5 +83,5 @@ template <PuzzleSize S> int Grid<S>::valueAt(std::size_t x, std::size_t y) const
 template <PuzzleSize S>
 bool Grid<S>::operator==(const std::array<std::array<int, N>, Grid::N>& reference) const
 {
-    return solutionsValue_ == reference;
+    return solutionValue_ == reference;
 }
