@@ -8,26 +8,27 @@
 
 class CageValidator {
 public:
-    static void validateDefinition(const std::vector<Cell>& cells)
+    void validateDefinition(const std::vector<Cell>& cells)
     {
+        rawCells_.clear();
         validateNotEmpty(cells);
         validateUniqueCoordinates(cells);
     }
 
 private:
-    static void validateNotEmpty(const std::vector<Cell>& cells)
+    std::unordered_set<CellRaw, CellRawHash> rawCells_;
+
+    void validateNotEmpty(const std::vector<Cell>& cells) const
     {
         if (cells.empty()) {
             throw std::invalid_argument("cage cannot be empty");
         }
     }
 
-    static void validateUniqueCoordinates(const std::vector<Cell>& cells)
+    void validateUniqueCoordinates(const std::vector<Cell>& cells)
     {
-        std::unordered_set<CellRaw, CellRawHash> rawCells;
-
         for (const auto& cell : cells) {
-            if (!rawCells.insert(cell.loc).second) {
+            if (!rawCells_.insert(cell.loc).second) {
                 throw std::invalid_argument("cage cannot have duplicate cells");
             }
         }
