@@ -15,6 +15,7 @@ enum class Operation {
 
 class Cage {
 public:
+    // Validate cells explicitly with CageValidator before using the cage in a grid.
     Cage(std::vector<Cell> cells, int target, Operation op)
         : cells_(std::move(cells))
         , target_(target)
