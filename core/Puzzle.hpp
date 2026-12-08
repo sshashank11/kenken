@@ -13,31 +13,40 @@
 
 
 template <PuzzleSize S> class Grid {
+    static constexpr std::size_t N = static_cast<std::size_t>(S);
+
 public:
     explicit Grid(std::vector<Cage> cages);
+
     constexpr std::size_t size() const { return N; }
+
     bool inBounds(std::size_t x, std::size_t y) const;
+
     int valueAt(std::size_t x, std::size_t y) const;
 
+    bool operator==(const std::array<std::array<int, N>, N>& reference) const;
+
 private:
-    static constexpr std::size_t N = static_cast<std::size_t>(S);
     std::vector<Cage> cages_;
     std::array<std::array<int, N>, N> solutionValues_{};
 };
 
 template <PuzzleSize S> class Puzzle {
 public:
-    explicit Puzzle(std::vector<Cage> cages);
+    explicit Puzzle(std::vector<Cage> cages, Difficulty d);
 
     // getter signatures for puzzle size and grid object
     constexpr std::size_t size() const { return static_cast<std::size_t>(S); }
     const Grid<S>& grid() const { return grid_; }
-    Grid<S>& grid() { return grid_; }
+
+    const Difficulty getDifficulty() const { return d_; }
 
 private:
     Grid<S> grid_;
+    Difficulty d_;
 };
 
+// inline constructors
 template <PuzzleSize S>
 inline Grid<S>::Grid(std::vector<Cage> cages)
     : cages_(std::move(cages))
@@ -50,12 +59,13 @@ inline Grid<S>::Grid(std::vector<Cage> cages)
 }
 
 template <PuzzleSize S>
-inline Puzzle<S>::Puzzle(std::vector<Cage> cages)
+inline Puzzle<S>::Puzzle(std::vector<Cage> cages, Difficulty d)
     : grid_(std::move(cages))
+    , d_(d)
 {
 }
 
-// getter methods
+// validation and getter methods
 template <PuzzleSize S> bool Grid<S>::inBounds(std::size_t x, std::size_t y) const
 {
     return (x < Grid::N) && (y < Grid::N);
@@ -66,4 +76,12 @@ template <PuzzleSize S> int Grid<S>::valueAt(std::size_t x, std::size_t y) const
     if (!inBounds(x, y))
         throw std::out_of_range("Grid cords are not in range");
     return solutionValues_[x][y];
+}
+
+
+// overload operator for grid comparison
+template <PuzzleSize S>
+bool Grid<S>::operator==(const std::array<std::array<int, N>, Grid::N>& reference) const
+{
+    return solutionsValue_ == reference;
 }
