@@ -1,5 +1,6 @@
 #pragma once
 
+#include <limits>
 #include <stdexcept>
 #include <unordered_set>
 #include <vector>
@@ -12,7 +13,19 @@ public:
     {
         rawCells_.clear();
         validateNotEmpty(cells);
+
+        // Build the cage membership set for checks such as DFS connectivity.
+        rawCells_ = [&cells] {
+            std::unordered_set<CellRaw, CellRawHash> locations;
+            locations.reserve(cells.size());
+            for (const auto& cell : cells) {
+                locations.insert(cell.loc);
+            }
+            return locations;
+        }();
+
         validateUniqueCoordinates(cells);
+        validateAdjacentCell(cells.front().loc);
     }
 
 private:
@@ -25,12 +38,42 @@ private:
         }
     }
 
-    void validateUniqueCoordinates(const std::vector<Cell>& cells)
+    void validateUniqueCoordinates(const std::vector<Cell>& cells) const
     {
-        for (const auto& cell : cells) {
-            if (!rawCells_.insert(cell.loc).second) {
-                throw std::invalid_argument("cage cannot have duplicate cells");
+        // A set collapses duplicate locations, so its size must match the input.
+        if (rawCells_.size() != cells.size()) {
+            throw std::invalid_argument("cage cannot have duplicate cells");
+        }
+    }
+
+    void validateAdjacentCell(const CellRaw& start) const
+    {
+        std::unordered_set<CellRaw, CellRawHash> visited;
+        std::vector<CellRaw> pending{start}; // vector used as stack
+        visited.insert(start);
+
+        const auto visitNeighbor = [&](CellRaw neighbor) {
+            if (rawCells_.contains(neighbor) && visited.insert(neighbor).second) {
+                pending.push_back(neighbor);
             }
+        };
+
+        while (!pending.empty()) {
+            const CellRaw cell = pending.back();
+            pending.pop_back();
+
+            if (cell.x > std::numeric_limits<int>::min())
+                visitNeighbor({cell.x - 1, cell.y});
+            if (cell.x < std::numeric_limits<int>::max())
+                visitNeighbor({cell.x + 1, cell.y});
+            if (cell.y > std::numeric_limits<int>::min())
+                visitNeighbor({cell.x, cell.y - 1});
+            if (cell.y < std::numeric_limits<int>::max())
+                visitNeighbor({cell.x, cell.y + 1});
+        }
+
+        if (visited.size() != rawCells_.size()) {
+            throw std::invalid_argument("cage must be connected");
         }
     }
 };
