@@ -82,7 +82,7 @@ private:
     void validateOperationMet(const std::vector<Cell>& cells, Operation op, int target) const
     {
         if (op == Operation::Addition) {
-            long long sum = 0;
+            int sum = 0;
             for (const auto& cell : cells) {
                 sum += cell.value;
             }
