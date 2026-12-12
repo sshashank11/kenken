@@ -1,11 +1,12 @@
 #pragma once
 
 #include <limits>
-#include <stdexcept>
 #include <unordered_set>
 #include <vector>
 #include <cstdlib>
+#include <algorithm>
 
+#include "../error/CageErrors.hpp"
 #include "Cell.hpp"
 #include "Operation.hpp"
 
@@ -28,7 +29,7 @@ public:
 
         validateUniqueCoordinates(cells);
         validateAdjacentCell(cells.front().loc);
-        validateSubtractionCriteria(cells, op);
+        validateSubtractionDivisionCriteria(cells, op);
         validateOperationMet(cells, op, target);
     }
 
@@ -38,7 +39,7 @@ private:
     void validateNotEmpty(const std::vector<Cell>& cells) const
     {
         if (cells.empty()) {
-            throw std::invalid_argument("cage cannot be empty");
+            throw kenken::error::EmptyCage{};
         }
     }
 
@@ -46,7 +47,7 @@ private:
     {
         // A set collapses duplicate locations, so its size must match the input.
         if (rawCells_.size() != cells.size()) {
-            throw std::invalid_argument("cage cannot have duplicate cells");
+            throw kenken::error::DuplicateCell{};
         }
     }
 
@@ -77,14 +78,14 @@ private:
         }
 
         if (visited.size() != rawCells_.size()) {
-            throw std::invalid_argument("cage must be connected");
+            throw kenken::error::DisconnectedCage{};
         }
     }
 
-    void validateSubtractionCriteria(const std::vector<Cell>& cells, Operation op) const
+    void validateSubtractionDivisionCriteria(const std::vector<Cell>& cells, Operation op) const
     {
-        if (op == Operation::Subtraction && cells.size() != 2) {
-            throw std::invalid_argument("subtractrion cage must strictly be size 2");
+        if ((op == Operation::Subtraction || op == Operation::Division) && cells.size() != 2) {
+            throw kenken::error::InvalidCageSize{};
         }
     }
 
@@ -98,15 +99,50 @@ private:
             }
 
             if (sum != target) {
-                throw std::invalid_argument("cage values must add up to the target");
+                throw kenken::error::InvalidSum{};
             }
         }
 
+        // operation: subtraction
         if (op == Operation::Subtraction) {
             int diff = (cells[0]).value - (cells[1]).value;
 
             if (std::abs(diff) != target) {
-                throw std::invalid_argument("cage values must subtract to target");
+                throw kenken::error::InvalidDifference{};
+            }
+        }
+
+        // operation: division
+        if (op == Operation::Division) {
+
+            auto minNumofCageValue =
+                std::min_element(cells.begin(), cells.end(),
+                                 [](const Cell& a, const Cell& b) { return a.value < b.value; });
+
+            auto maxNumofCageValue =
+                std::max_element(cells.begin(), cells.end(),
+                                 [](const Cell& a, const Cell& b) { return a.value < b.value; });
+
+            // min and max are iterators for all cells in cages
+
+            int minNum = minNumofCageValue->value;
+            int maxNum = maxNumofCageValue->value;
+
+            if (minNum == 0 || maxNum % minNum != 0 || maxNum / minNum != target) {
+                throw kenken::error::InvalidQuotient{};
+            }
+        }
+
+        // operation: multiplication
+        if (op == Operation::Multiplication) {
+            int product = 1; // may need to cast to long long for values above 12!
+
+            for (const auto& cell : cells) {
+                product *= cell.value;
+            }
+
+            if (product != target) {
+                throw kenken::error::InvalidProduct{};
             }
         }
     }
