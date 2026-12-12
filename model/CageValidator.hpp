@@ -10,11 +10,8 @@
 
 class CageValidator {
 public:
-    void validateDefinition(const std::vector<Cell>& cells, Operation op)
+    void validateDefinition(const std::vector<Cell>& cells, Operation op, int target)
     {
-        // set operation for set functions needed
-        Operation op_ = op;
-
         rawCells_.clear();
         validateNotEmpty(cells);
 
@@ -30,6 +27,7 @@ public:
 
         validateUniqueCoordinates(cells);
         validateAdjacentCell(cells.front().loc);
+        validateOperationMet(cells, op, target);
     }
 
 private:
@@ -81,5 +79,17 @@ private:
         }
     }
 
-    void validationMeetOperation() {}
+    void validateOperationMet(const std::vector<Cell>& cells, Operation op, int target) const
+    {
+        if (op == Operation::Addition) {
+            long long sum = 0;
+            for (const auto& cell : cells) {
+                sum += cell.value;
+            }
+
+            if (sum != target) {
+                throw std::invalid_argument("cage values must add up to the target");
+            }
+        }
+    }
 };
