@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "Cell.hpp"
+#include "Operation.hpp"
 
 class CageValidator {
 public:

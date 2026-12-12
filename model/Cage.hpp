@@ -4,14 +4,7 @@
 #include <utility> //std::move and std::pair
 
 #include "Cell.hpp"
-
-enum class Operation {
-    None,
-    Addition,
-    Subtraction,
-    Multiplication,
-    Division
-};
+#include "Operation.hpp"
 
 class Cage {
 public:
