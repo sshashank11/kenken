@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <unordered_set>
 #include <vector>
+#include <cstdlib>
 
 #include "Cell.hpp"
 #include "Operation.hpp"
@@ -27,6 +28,7 @@ public:
 
         validateUniqueCoordinates(cells);
         validateAdjacentCell(cells.front().loc);
+        validateSubtractionCriteria(cells, op);
         validateOperationMet(cells, op, target);
     }
 
@@ -79,8 +81,16 @@ private:
         }
     }
 
+    void validateSubtractionCriteria(const std::vector<Cell>& cells, Operation op) const
+    {
+        if (op == Operation::Subtraction && cells.size() != 2) {
+            throw std::invalid_argument("subtractrion cage must strictly be size 2");
+        }
+    }
+
     void validateOperationMet(const std::vector<Cell>& cells, Operation op, int target) const
     {
+        // operation: addition
         if (op == Operation::Addition) {
             int sum = 0;
             for (const auto& cell : cells) {
@@ -89,6 +99,14 @@ private:
 
             if (sum != target) {
                 throw std::invalid_argument("cage values must add up to the target");
+            }
+        }
+
+        if (op == Operation::Subtraction) {
+            int diff = (cells[0]).value - (cells[1]).value;
+
+            if (std::abs(diff) != target) {
+                throw std::invalid_argument("cage values must subtract to target");
             }
         }
     }
