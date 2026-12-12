@@ -10,8 +10,11 @@
 
 class CageValidator {
 public:
-    void validateDefinition(const std::vector<Cell>& cells)
+    void validateDefinition(const std::vector<Cell>& cells, Operation op)
     {
+        // set operation for set functions needed
+        Operation op_ = op;
+
         rawCells_.clear();
         validateNotEmpty(cells);
 
@@ -77,4 +80,6 @@ private:
             throw std::invalid_argument("cage must be connected");
         }
     }
+
+    void validationMeetOperation() {}
 };
