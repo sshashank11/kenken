@@ -93,7 +93,7 @@ private:
                     ->value; // get first iterator in cells, dereference and access cell value
 
             if (cellValue != target) {
-                throw kenken::error::InvalidSingleCell(cellValue, target);
+                throw kenken::error::InvalidSingleCell{cellValue, target};
             }
         }
 
