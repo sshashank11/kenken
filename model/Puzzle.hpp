@@ -26,6 +26,8 @@ public:
 
     bool operator==(const std::array<std::array<int, N>, N>& reference) const;
 
+    std::vector<CellRaw> mismatchedCells(const std::array<std::array<int, N>, N>& reference) const;
+
 private:
     std::vector<Cage> cages_;
     std::array<std::array<int, N>, N> solutionValues_{};
@@ -84,4 +86,18 @@ template <PuzzleSize S>
 bool Grid<S>::operator==(const std::array<std::array<int, N>, Grid::N>& reference) const
 {
     return solutionValues_ == reference;
+}
+
+template <PuzzleSize S>
+std::vector<CellRaw> Grid<S>::mismatchedCells(const std::array<std::array<int, N>, N>& reference) const
+{
+    std::vector<CellRaw> mismatches;
+    for (std::size_t x = 0; x < N; ++x) {
+        for (std::size_t y = 0; y < N; ++y) {
+            if (reference[x][y] != solutionValues_[x][y]) {
+                mismatches.push_back({static_cast<int>(x), static_cast<int>(y)});
+            }
+        }
+    }
+    return mismatches;
 }
