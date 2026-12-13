@@ -15,18 +15,7 @@ public:
     void validateDefinition(const std::vector<Cell>& cells, Operation op, int target)
     {
         rawCells_.clear();
-        validateNotEmpty(cells);
-
-        // Build the cage membership set for checks such as DFS connectivity.
-        rawCells_ = [&cells] {
-            std::unordered_set<CellRaw, CellRawHash> locations;
-            locations.reserve(cells.size());
-            for (const auto& cell : cells) {
-                locations.insert(cell.loc);
-            }
-            return locations;
-        }();
-
+        validateNotEmpty(cells, op, target);
         validateUniqueCoordinates(cells);
         validateAdjacentCell(cells.front().loc);
         validateCageSize(cells, op);
@@ -36,18 +25,21 @@ public:
 private:
     std::unordered_set<CellRaw, CellRawHash> rawCells_;
 
-    void validateNotEmpty(const std::vector<Cell>& cells) const
+    void validateNotEmpty(const std::vector<Cell>& cells, Operation op, int target) const
     {
         if (cells.empty()) {
-            throw kenken::error::EmptyCage{};
+            throw kenken::error::EmptyCage{operationToString(op), target};
         }
     }
 
-    void validateUniqueCoordinates(const std::vector<Cell>& cells) const
+    void validateUniqueCoordinates(const std::vector<Cell>& cells)
     {
-        // A set collapses duplicate locations, so its size must match the input.
-        if (rawCells_.size() != cells.size()) {
-            throw kenken::error::DuplicateCell{};
+        // Build the membership set for DFS and report the first repeated coordinate.
+        rawCells_.reserve(cells.size());
+        for (const auto& cell : cells) {
+            if (!rawCells_.insert(cell.loc).second) {
+                throw kenken::error::DuplicateCell{cell.loc.x, cell.loc.y};
+            }
         }
     }
 
@@ -78,26 +70,17 @@ private:
         }
 
         if (visited.size() != rawCells_.size()) {
-            throw kenken::error::DisconnectedCage{};
+            throw kenken::error::DisconnectedCage{start.x, start.y, visited.size(), rawCells_.size()};
         }
     }
 
     void validateCageSize(const std::vector<Cell>& cells, Operation op) const
     {
-        std::string operation = operationToString(op);
-        int size_ = static_cast<int>(cells.size());
-
-
-        if (op == Operation::None && cells.size() != 1) {
-            throw kenken::error::InvalidCageSize{operation, size_};
-        }
-
-        if ((op == Operation::Subtraction || op == Operation::Division) && cells.size() != 2) {
-            throw kenken::error::InvalidCageSize{operation, size_};
-        }
-
-        if ((op == Operation::Addition || op == Operation::Multiplication) && cells.size() < 2) {
-            throw kenken::error::InvalidCageSize{operation, size_};
+        const auto size = cells.size();
+        if ((op == Operation::None && size != 1) ||
+            ((op == Operation::Subtraction || op == Operation::Division) && size != 2) ||
+            ((op == Operation::Addition || op == Operation::Multiplication) && size < 2)) {
+            throw kenken::error::InvalidCageSize{operationToString(op), size};
         }
     }
 
@@ -122,16 +105,16 @@ private:
             }
 
             if (sum != target) {
-                throw kenken::error::InvalidSum{};
+                throw kenken::error::InvalidSum{sum, target};
             }
         }
 
         // operation: subtraction
         if (op == Operation::Subtraction) {
-            int diff = (cells[0]).value - (cells[1]).value;
+            const int diff = std::abs(cells[0].value - cells[1].value);
 
-            if (std::abs(diff) != target) {
-                throw kenken::error::InvalidDifference{};
+            if (diff != target) {
+                throw kenken::error::InvalidDifference{diff, target};
             }
         }
 
@@ -152,7 +135,7 @@ private:
             int maxNum = maxNumofCageValue->value;
 
             if (minNum == 0 || maxNum % minNum != 0 || maxNum / minNum != target) {
-                throw kenken::error::InvalidQuotient{};
+                throw kenken::error::InvalidQuotient{maxNum, minNum, target};
             }
         }
 
@@ -165,7 +148,7 @@ private:
             }
 
             if (product != target) {
-                throw kenken::error::InvalidProduct{};
+                throw kenken::error::InvalidProduct{product, target};
             }
         }
     }
