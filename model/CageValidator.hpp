@@ -29,7 +29,7 @@ public:
 
         validateUniqueCoordinates(cells);
         validateAdjacentCell(cells.front().loc);
-        validateSubtractionDivisionCriteria(cells, op);
+        validateCageSize(cells, op);
         validateOperationMet(cells, op, target);
     }
 
@@ -82,15 +82,38 @@ private:
         }
     }
 
-    void validateSubtractionDivisionCriteria(const std::vector<Cell>& cells, Operation op) const
+    void validateCageSize(const std::vector<Cell>& cells, Operation op) const
     {
+        std::string operation = operationToString(op);
+        int size_ = static_cast<int>(cells.size());
+
+
+        if (op == Operation::None && cells.size() != 1) {
+            throw kenken::error::InvalidCageSize{operation, size_};
+        }
+
         if ((op == Operation::Subtraction || op == Operation::Division) && cells.size() != 2) {
-            throw kenken::error::InvalidCageSize{};
+            throw kenken::error::InvalidCageSize{operation, size_};
+        }
+
+        if ((op == Operation::Addition || op == Operation::Multiplication) && cells.size() < 2) {
+            throw kenken::error::InvalidCageSize{operation, size_};
         }
     }
 
     void validateOperationMet(const std::vector<Cell>& cells, Operation op, int target) const
     {
+        // operation: none
+        if (op == Operation::None) {
+            int cellValue =
+                (cells.begin())
+                    ->value; // get first iterator in cells, dereference and access cell value
+
+            if (cellValue != target) {
+                throw kenken::error::InvalidSingleCell(cellValue, target);
+            }
+        }
+
         // operation: addition
         if (op == Operation::Addition) {
             int sum = 0;
