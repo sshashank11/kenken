@@ -1,0 +1,23 @@
+"""Generate, compile and run the KenKen CxxTest suites."""
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+tests = Path(__file__).resolve().parent
+build = tests / ".build"
+build.mkdir(exist_ok=True)
+cxxtest = Path(os.environ.get("CXXTEST_ROOT", build / "cxxtest")).resolve()
+generator = cxxtest / "bin" / "cxxtestgen"
+if not generator.is_file():
+    sys.exit("Set CXXTEST_ROOT or follow the CxxTest setup in README.md.")
+
+runner = build / "runner.cpp"
+binary = build / ("runner.exe" if os.name == "nt" else "runner")
+suites = sorted(tests.glob("*Test.hpp"))
+subprocess.run([sys.executable, generator, "--error-printer", "--have-eh",
+                "-o", runner, *suites], check=True)
+subprocess.run([os.environ.get("CXX", "g++"), "-std=c++20", "-isystem", cxxtest,
+                runner, "-o", binary], check=True)
+sys.exit(subprocess.call([binary, *sys.argv[1:]]))
