@@ -7,8 +7,8 @@
 #include <algorithm>
 
 #include "../error/CageErrors.hpp"
-#include "Cell.hpp"
-#include "Operation.hpp"
+#include "../model/Cell.hpp"
+#include "../model/Operation.hpp"
 
 class CageValidator {
 public:
