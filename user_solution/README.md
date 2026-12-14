@@ -33,6 +33,10 @@ table returns an optional [`Action`](Action.hpp). Its `loc`, `before`, `after`
 and `type()` describe the original edit, even during undo. Read `valueAt(x, y)`
 for the digit to display after either direction.
 
+After a change, check the active session for completion. The
+[frontend timer and PuzzleLogger TODO](../play/README.md#timer-and-puzzlelogger)
+describes when to stop the clock and save the solve in SQLite.
+
 An unchanged cell, an unrelated key or reaching the end of history returns
 `std::nullopt`. Only a new edit after undo discards the remaining redo steps.
 Out-of-bounds coordinates and invalid digits throw

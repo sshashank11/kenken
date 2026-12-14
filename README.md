@@ -3,6 +3,8 @@ A C++ built Kenken generator engine
 
 [Low-level design](docs/low-level-design.md) · [Architecture diagram](docs/architecture.svg) · [Class diagram](docs/classes.svg)
 
+[Frontend guide](play/README.md) · [Player answers](user_solution/README.md) · [Timer and PuzzleLogger TODO](play/README.md#timer-and-puzzlelogger)
+
 ## Generating a puzzle
 
 Choose a generator and one of the supported board sizes (4×4, 5×5 or 6×6).

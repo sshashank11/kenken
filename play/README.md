@@ -66,6 +66,46 @@ them all before waiting for any result.
 - Call `session.isSolved()` to check completion. `session.mismatchedCells()`
   returns wrong and blank cells in row order.
 
+## Timer and PuzzleLogger
+
+**Frontend TODO** — Add a timer for every attempt and a SQLite `PuzzleLogger`.
+Keep the timer with the active board so generating the next puzzle in the
+background never resets the current player's clock.
+
+1. **Identify the puzzle.** `Session` keeps the puzzle private and currently has
+   no ID accessor. Add a method that calls `ids.generate(puzzle_)` internally
+   and returns just the ID. Use one [`PuzzleIdGenerator`](../puzzle_id/PuzzleIdGenerator.hpp)
+   per collection on the UI thread after `pending.get()`. Keep the ID with the
+   attempt for logging.
+2. **Start on first playable display.** Record `std::chrono::steady_clock::now()`
+   when the player can first enter a digit. Exclude queue and generation time.
+   Use a `std::jthread` to request periodic redraws through the UI event queue.
+   Keep edits and clock state on the UI thread. Compute elapsed time from the
+   clock on each redraw so delayed updates cannot add drift.
+3. **Finish once.** After every successful edit, undo or redo, check
+   `session.isSolved()`. On the first solve, capture the finish time immediately,
+   mark the attempt complete and call `PuzzleLogger` once. Stop and join the
+   refresh thread on completion or when leaving the board. A replay starts a
+   fresh timer and gets its own row, even for the same puzzle ID.
+
+### SQLite record
+
+Store one row per completed attempt. Bind the case-sensitive puzzle ID,
+`session.size()`, the name of `session.getDifficulty()` and the elapsed time.
+
+```sql
+CREATE TABLE IF NOT EXISTS puzzle_log (
+    puzzle_id  TEXT NOT NULL,
+    size       INTEGER NOT NULL CHECK (size IN (4, 5, 6)),
+    difficulty TEXT NOT NULL CHECK (difficulty IN ('Easy', 'Medium', 'Difficult')),
+    time       TEXT NOT NULL
+);
+```
+
+Format the duration as `MM:SS:mmm` with total minutes, two-digit seconds and
+three-digit milliseconds. For example, 127,045 ms is `02:07:045`. Keep counting
+minutes past 59 so a one-hour solve reads `60:00:000`.
+
 ## Queue and lifetime
 
 `trySubmit` returns an empty optional when the queue is full. For batch work,
