@@ -35,6 +35,32 @@ Pass a seeded `std::mt19937` to `generate(rng)` to reproduce a run with the same
 C++ standard library. If 100 layouts on each of 100 boards fail, generation
 throws `std::runtime_error`.
 
+## Generating puzzle IDs
+
+Reuse one [`PuzzleIdGenerator`](puzzle_id/PuzzleIdGenerator.hpp) for all puzzles
+in a collection. It accepts any of the three board sizes.
+
+```cpp
+#include "generator/GeneratorMedium.hpp"
+#include "puzzle_id/PuzzleIdGenerator.hpp"
+
+PuzzleIdGenerator ids;
+const auto puzzle = GeneratorMedium<PuzzleSize::x5>{}.generate();
+const auto id = ids.generate(puzzle);
+```
+
+Each ID starts with `x4`, `x5` or `x6` and has eight more case-sensitive letters
+or digits. The generator hashes the size, row-major solution and sorted cage
+definitions (cells, operation and target) with SHA-256. Reordering cages or
+their cells, or changing only the difficulty label, preserves the ID.
+
+The first 64 bits of the digest select one of 62⁸ suffixes. If two different
+puzzles land on the same ID, the first keeps it and the generator tries the
+next suffix. It compares the full puzzle encodings to recognize repeats.
+Assignments live in memory for that generator's lifetime. To preserve them
+across restarts, store the IDs alongside the puzzles and replay the puzzles
+in their original assignment order. The short ID alone cannot recover a puzzle.
+
 ## Running the tests
 
 Use Python 3 and a C++20 compiler with support for `<format>`. From the repository
