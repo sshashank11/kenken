@@ -18,6 +18,6 @@ binary = build / ("runner.exe" if os.name == "nt" else "runner")
 suites = sorted(tests.glob("*Test.hpp"))
 subprocess.run([sys.executable, generator, "--error-printer", "--have-eh",
                 "-o", runner, *suites], check=True)
-subprocess.run([os.environ.get("CXX", "g++"), "-std=c++20", "-isystem", cxxtest,
+subprocess.run([os.environ.get("CXX", "g++"), "-std=c++20", "-pthread", "-isystem", cxxtest,
                 runner, "-o", binary], check=True)
 sys.exit(subprocess.call([binary, *sys.argv[1:]]))
