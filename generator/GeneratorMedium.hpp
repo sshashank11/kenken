@@ -7,5 +7,13 @@ public:
     Difficulty getDifficulty() const override { return Difficulty::Medium; }
 
 private:
-    std::vector<Cage> buildCages() const override { return this->buildSumCages(3); }
+    GeneratorRules rules() const override
+    {
+        return {
+            .maxCageSize = 3,
+            .minSinglePercent = 5,
+            .maxSinglePercent = 15,
+            .operations = {Operation::Addition, Operation::Subtraction, Operation::Multiplication},
+        };
+    }
 };

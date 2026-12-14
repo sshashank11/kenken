@@ -20,6 +20,8 @@ public:
 
     constexpr std::size_t size() const { return N; }
 
+    const std::vector<Cage>& cages() const { return cages_; }
+
     bool inBounds(std::size_t x, std::size_t y) const;
 
     int valueAt(std::size_t x, std::size_t y) const;

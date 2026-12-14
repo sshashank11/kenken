@@ -1,15 +1,15 @@
 #pragma once
 
-#include <algorithm>
-#include <array>
-#include <numeric>
 #include <random>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
+#include "PuzzleBuilder.hpp"
 #include "../model/Puzzle.hpp"
 #include "../validation/CageValidator.hpp"
 #include "../validation/GridValidator.hpp"
+#include "../validation/UniquenessValidator.hpp"
 
 template <PuzzleSize S> class iGenerator {
 public:
@@ -18,51 +18,43 @@ public:
 
     void validate(const std::vector<Cage>& cages) const
     {
+        if (!validateAndCheckUniqueness(cages))
+            throw std::invalid_argument("Puzzle must have exactly one solution");
+    }
+
+    Puzzle<S> generate() const
+    {
+        std::mt19937 rng(std::random_device{}());
+        return generate(rng);
+    }
+
+    Puzzle<S> generate(std::mt19937& rng) const
+    {
+        // Retry cheap partitions before replacing the underlying Latin square.
+        for (int board = 0; board < 100; ++board) {
+            PuzzleBuilder<S> builder(rng, rules());
+            for (int attempt = 0; attempt < 100; ++attempt) {
+                auto cages = builder.tryLayout();
+                if (cages.empty())
+                    continue;
+                if (validateAndCheckUniqueness(cages))
+                    return Puzzle<S>(std::move(cages), getDifficulty());
+            }
+        }
+        throw std::runtime_error("Could not generate a unique puzzle within the retry limit");
+    }
+
+protected:
+    virtual GeneratorRules rules() const = 0;
+
+private:
+    static bool validateAndCheckUniqueness(const std::vector<Cage>& cages)
+    {
         GridValidator<S>{}.validateDefinition(cages);
         CageValidator validator;
         for (const auto& cage : cages) {
             validator.validateDefinition(cage.getCells(), cage.getOperation(), cage.getTarget());
         }
-    }
-
-    Puzzle<S> generate() const
-    {
-        auto cages = buildCages();
-        validate(cages);
-        return Puzzle<S>(std::move(cages), getDifficulty());
-    }
-
-protected:
-    virtual std::vector<Cage> buildCages() const = 0;
-
-    // Walk a randomized Latin square in alternating directions so cages
-    // that cross a row boundary stay connected.
-    static std::vector<Cage> buildSumCages(int maxSize)
-    {
-        constexpr int N = static_cast<int>(S);
-        std::mt19937 rng(std::random_device{}());
-        std::array<int, N> digits;
-        std::iota(digits.begin(), digits.end(), 1);
-        std::shuffle(digits.begin(), digits.end(), rng);
-
-        std::uniform_int_distribution<int> cageSize(maxSize - 1, maxSize);
-        std::vector<Cage> cages;
-        for (int index = 0; index < N * N;) {
-            // Leave a short first cage when the maximum spans an entire row.
-            const int desired = index == 0 ? std::min(maxSize, N - 1) : cageSize(rng);
-            const int length = std::min(desired, N * N - index);
-            std::vector<Cell> cells;
-            int target = 0;
-            for (int i = 0; i < length; ++i, ++index) {
-                const int x = index / N;
-                const int y = x % 2 == 0 ? index % N : N - 1 - index % N;
-                const int value = digits[(x + y) % N];
-                cells.push_back({{x, y}, value});
-                target += value;
-            }
-            cages.emplace_back(std::move(cells), target,
-                               length == 1 ? Operation::None : Operation::Addition);
-        }
-        return cages;
+        return UniquenessValidator<S>{}.hasUniqueSolution(cages);
     }
 };
