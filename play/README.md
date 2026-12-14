@@ -1,5 +1,111 @@
 # Generating playable puzzles
 
+## Frontend mockups
+
+Open [KenKen.html](mockups/KenKen.html) locally with the rest of the
+`mockups` folder beside it. The interactive prototype includes 28 puzzles
+and keeps demo results in browser storage. Try **Paste ID** with
+`x5gXUTVCC2` to start a 5×5 replay. The C++ cache and SQLite log belong
+to the application and are separate from this preview.
+
+These screens use real boards and case-sensitive IDs from the C++ generator.
+The times are examples. Use black (`#050706`) for the page, charcoal
+(`#121814`) for the results panel and neon green (`#55FF73`) for digits,
+actions and the clock. Keep the cage lines and clues pale mint for contrast.
+
+Use [Azeret Mono](https://fonts.google.com/specimen/Azeret+Mono) throughout.
+The [variable font](mockups/AzeretMono.woff2) and its [license](mockups/OFL.txt)
+are included for offline use. Use weight 800 for the title, 700 for the clock,
+600 for the board and keys, and 400–500 for times and IDs. Keep ligatures
+off so individual characters in case-sensitive IDs stay distinct.
+
+### Timed play
+
+![6×6 Medium game with a selected cell, a running timer, recent solves and six number keys](mockups/playing.png)
+
+Keep the board and results panel side by side. At the scale shown, the board is
+408 px square, the gap is 22 px and the panel is 282 px wide. The number row
+spans both columns. Draw heavy cage edges, thin internal lines and one clue in
+the first cell of each cage in row order. Give the selected cell a neon green
+inset outline and a darker green fill.
+
+- Show only the digits from 1 through `session.size()` in the bottom row.
+  Tapping a digit and typing it both set the selected cell. Keep erase,
+  undo and redo on the [existing keyboard shortcuts](../user_solution/README.md#hooking-up-the-ui).
+- Show the latest six completed attempts as `puzzle ID : MM:SS:mmm`, newest first.
+  In these examples, **Recent solves** and **Best** use the selected size and
+  difficulty. Compare elapsed durations numerically across all matching solves.
+- The copy icon beside the current ID copies the exact ID for **Paste ID**.
+  Show it once [the cache has saved the board](#replay-from-history).
+
+### First game
+
+![Blank 4×4 Easy puzzle with four keys and an empty results panel](mockups/first-game.png)
+
+Start the timer when the board becomes playable. Leave the best time blank
+with a dash until the first solve. A 5×5 board uses the same layout with five keys.
+
+### Completion
+
+![Solved 6×6 board with a stopped clock and the latest result highlighted in green](mockups/solved.png)
+
+On the first successful solve, freeze the clock and disable editing. Log the
+attempt once, put its ID and final time at the top of the panel, and refresh
+**Best**. **Next puzzle** requests another board with the same settings.
+
+### Play by ID
+
+Use the [clipboard icon](mockups/paste-id.svg) with the label **Paste ID**.
+Open the dialog with focus in the field. Allow typing and standard paste.
+Read the clipboard only when the player presses the icon inside the field.
+If clipboard access is denied, keep the field editable.
+
+| Enter an ID | Saved puzzle found |
+| --- | --- |
+| ![Paste ID dialog with an empty input](mockups/paste-id.png) | ![A matching 5×5 Medium puzzle ready to play](mockups/found.png) |
+
+Trim surrounding whitespace and preserve case. A valid ID starts with
+`x4`, `x5` or `x6` followed by eight ASCII letters or digits. Use
+[`cache.replay(id)`](#replay-from-history) to look up the board on this device.
+Show its size and difficulty before switching. An ID from another device only
+works if the same cache entry is available here.
+
+| Missing ID | Fresh replay |
+| --- | --- |
+| ![An unknown ID leaves the game open and shows a message in the dialog](mockups/not-found.png) | ![Blank 5×5 replay with five keys and the previous result still visible](mockups/replay.png) |
+
+Keep the original session and clock while the dialog is open. On a failed
+lookup, show the error beside the field and let the player correct it. Close
+or Escape returns to the original game. Only **Play puzzle** with a valid
+match replaces the board, clears edits, updates the keys and starts a fresh clock.
+
+![Two completions of x5gXUTVCC2, with the faster replay highlighted](mockups/replay-solved.png)
+
+The original solve of `x5gXUTVCC2` took `01:38:254`. The replay took
+`01:12:508`. Keep both attempts and show the faster time under **Best**.
+
+### History
+
+![Solve history listing puzzle ID, size, difficulty and time across all board sizes](mockups/history.png)
+
+The single **History** button opens all completed attempts from SQLite,
+including repeated IDs. Show the newest attempt first. **Back to puzzle**
+restores the same session and selection. In this design, a running clock
+continues while history is open. Each copy icon copies its row's puzzle ID
+so the player can open **Paste ID** directly from History.
+
+Viewing results only needs the log rows. For [replay from History](#replay-from-history),
+use the saved [puzzle ID](../README.md#generating-puzzle-ids) and the attempt's difficulty.
+
+### Narrow screens
+
+Keep the board and number keys together. Move recent solves below the keys,
+and keep **Paste ID** and **History** in the header.
+
+<img src="mockups/mobile.png" alt="5×5 game on a phone with results below the keypad" width="350">
+
+## Generation pool
+
 Keep one [`GenerationPool`](GenerationPool.hpp) alive across puzzle changes.
 The first constructor argument sets the number of worker threads. The second
 sets how many requests can wait in the queue, excluding work already running.
@@ -66,27 +172,52 @@ them all before waiting for any result.
 - Call `session.isSolved()` to check completion. `session.mismatchedCells()`
   returns wrong and blank cells in row order.
 
+## Replay from History
+
+Keep one [`PuzzleCache`](PuzzleCache.hpp) per collection on the UI thread. Open
+the same writable directory on each launch and back it up with the SQLite log.
+Each file holds one board and reserves its case-sensitive ID, including any
+collision adjustment. Use the cache as the sole ID generator for this collection.
+
+```cpp
+#include "play/PuzzleCache.hpp"
+
+kenken::play::PuzzleCache cache{"data/puzzles"};
+
+// For a generated board, save before showing its ID and starting the clock.
+const auto id = cache.store(session);  // Bind this exact string to puzzle_log.puzzle_id.
+
+// Later, for a 5×5 History row with difficulty converted to the engine enum.
+if (auto fresh = cache.replay<PuzzleSize::x5>(row.puzzle_id, row.difficulty))
+    screen.active = std::move(*fresh);
+```
+
+For any size, `cache.replay(id)` returns an optional variant of the three session
+types. Use `std::visit` to open the matching screen. Omitting difficulty uses the
+first saved label. Every replay has the original clues and solution, blank answers
+and empty undo and redo stacks. A missing, malformed or wrong-size ID returns
+`std::nullopt` so the current game can stay open. Handle storage or validation
+exceptions separately. If saving fails, retry before logging the attempt.
+
 ## Timer and PuzzleLogger
 
 **Frontend TODO** — Add a timer for every attempt and a SQLite `PuzzleLogger`.
 Keep the timer with the active board so generating the next puzzle in the
 background never resets the current player's clock.
 
-1. **Identify the puzzle.** `Session` keeps the puzzle private and currently has
-   no ID accessor. Add a method that calls `ids.generate(puzzle_)` internally
-   and returns just the ID. Use one [`PuzzleIdGenerator`](../puzzle_id/PuzzleIdGenerator.hpp)
-   per collection on the UI thread after `pending.get()`. Keep the ID with the
-   attempt for logging.
-2. **Start on first playable display.** Record `std::chrono::steady_clock::now()`
+1. **Start on first playable display.** Record `std::chrono::steady_clock::now()`
    when the player can first enter a digit. Exclude queue and generation time.
    Use a `std::jthread` to request periodic redraws through the UI event queue.
    Keep edits and clock state on the UI thread. Compute elapsed time from the
    clock on each redraw so delayed updates cannot add drift.
-3. **Finish once.** After every successful edit, undo or redo, check
+2. **Finish once.** After every successful edit, undo or redo, check
    `session.isSolved()`. On the first solve, capture the finish time immediately,
-   mark the attempt complete and call `PuzzleLogger` once. Stop and join the
-   refresh thread on completion or when leaving the board. A replay starts a
-   fresh timer and gets its own row, even for the same puzzle ID.
+   mark the attempt complete and stop the refresh thread. Join the thread on
+   completion or when leaving the board.
+3. **Log the solve.** Pass the saved ID and final time to `PuzzleLogger` once.
+   For a replay, reuse the matched ID. Insert a new row for every completed
+   attempt. Copying, pasting, looking up an ID, starting or abandoning a game
+   never adds a solve.
 
 ### SQLite record
 
@@ -95,6 +226,7 @@ Store one row per completed attempt. Bind the case-sensitive puzzle ID,
 
 ```sql
 CREATE TABLE IF NOT EXISTS puzzle_log (
+    attempt_id INTEGER PRIMARY KEY,
     puzzle_id  TEXT NOT NULL,
     size       INTEGER NOT NULL CHECK (size IN (4, 5, 6)),
     difficulty TEXT NOT NULL CHECK (difficulty IN ('Easy', 'Medium', 'Difficult')),
@@ -105,6 +237,23 @@ CREATE TABLE IF NOT EXISTS puzzle_log (
 Format the duration as `MM:SS:mmm` with total minutes, two-digit seconds and
 three-digit milliseconds. For example, 127,045 ms is `02:07:045`. Keep counting
 minutes past 59 so a one-hour solve reads `60:00:000`.
+
+Use the attempt key for ordering. A puzzle ID can appear more than once.
+For History, read all rows in descending `attempt_id` order. For the side
+panel, bind the active size and difficulty to the following query.
+
+```sql
+SELECT puzzle_id, time
+FROM puzzle_log
+WHERE size = ? AND difficulty = ?
+ORDER BY attempt_id DESC
+LIMIT 6;
+```
+
+For **Best**, use the same filters without the limit and compare durations
+in milliseconds. If a development database already uses the earlier four-column
+schema, use SQLite's `rowid` for ordering until it is migrated. Running
+`CREATE TABLE IF NOT EXISTS` alone leaves existing columns unchanged.
 
 ## Queue and lifetime
 

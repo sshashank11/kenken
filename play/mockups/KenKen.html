@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kenken · Play by ID</title>
+  <style>
+    @font-face {
+      font-family: "Azeret Mono";
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+      src: url("AzeretMono.woff2") format("woff2");
+    }
+    * {
+      box-sizing: border-box;
+      font-variant-ligatures: none;
+    }
+    ::selection {
+      background: #226735;
+      color: #e2ffe8;
+    }
+    :root {
+      color-scheme: dark;
+      --green: #55ff73;
+      --pale: #c5e3cd;
+      --muted: #9cb6a4;
+      --line: #304438;
+      --bg: #050706;
+      --panel: #121814;
+      --key: #18231c;
+      --mono: "Azeret Mono", monospace;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--pale);
+      font: 15px var(--mono);
+    }
+    main {
+      max-width: 740px;
+      padding: 30px 14px 38px;
+      margin: auto;
+    }
+    header,
+    .bar,
+    .title,
+    .results li,
+    .best,
+    .status,
+    .dialogtitle,
+    .input,
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      height: 68px;
+      margin-bottom: 26px;
+    }
+    header button {
+      justify-self: start;
+    }
+    header button:last-child,
+    header #past {
+      justify-self: end;
+    }
+    h1,
+    h2,
+    p,
+    ul {
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      font: 800 54px/1 var(--mono);
+      letter-spacing: -1.5px;
+      color: var(--green);
+    }
+    h2 {
+      font-size: 24px;
+      letter-spacing: -0.7px;
+      color: var(--green);
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 14px;
+      height: 40px;
+    }
+    button:hover:not(:disabled),
+    select:hover {
+      background: #1e3525;
+      border-color: var(--green);
+      color: var(--green);
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    button:disabled {
+      cursor: default;
+      color: #708577;
+    }
+    header button {
+      color: var(--green);
+      border-color: #3e754c;
+      min-width: 135px;
+    }
+    svg {
+      height: 21px;
+      width: 21px;
+      flex-shrink: 0;
+    }
+    .bar {
+      margin-bottom: 19px;
+    }
+    select {
+      appearance: none;
+      padding: 0 34px 0 13px;
+      width: 100%;
+      background: #101612;
+      font-size: 15px;
+      height: 38px;
+    }
+    label {
+      display: flex;
+      position: relative;
+      align-items: center;
+    }
+    label svg {
+      position: absolute;
+      right: 10px;
+      width: 16px;
+      pointer-events: none;
+      color: var(--green);
+    }
+    #size {
+      width: 98px;
+    }
+    #level {
+      width: 144px;
+    }
+    #timer {
+      font: 700 26px var(--mono);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green);
+    }
+    #timer svg {
+      height: 24px;
+      width: 24px;
+    }
+    #active {
+      font: 16px var(--mono);
+      padding: 0 6px;
+      border: none;
+      color: var(--muted);
+      margin-left: 12px;
+    }
+    #active svg,
+    .copy svg {
+      width: 17px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 408px 1fr;
+      gap: 22px;
+    }
+    #board {
+      aspect-ratio: 1;
+      background: #0d120f;
+      display: grid;
+      outline: 3px solid var(--edge);
+      outline-offset: -1.5px;
+      --edge: #a3c7ad;
+      container-type: inline-size;
+    }
+    #board button {
+      height: auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green);
+      font: 600 7.45cqw var(--mono);
+      border-radius: 0;
+      border: 0;
+      padding: 0;
+      line-height: 1;
+      min-width: 0;
+    }
+    #board button.selected {
+      background: #163d21;
+      box-shadow:
+        inset 0 0 0 3px #0d120f,
+        inset 0 0 0 5px var(--green);
+    }
+    #board button:focus-visible {
+      outline-offset: -4px;
+    }
+    #board.done {
+      --edge: #68df82;
+      background: #0d2314;
+    }
+    #board small {
+      position: absolute;
+      left: 1.55cqw;
+      top: 1.25cqw;
+      font: 550 3.35cqw var(--mono);
+      color: var(--pale);
+    }
+    #board strong {
+      font-weight: 600;
+      position: absolute;
+      top: 55%;
+      transform: translateY(-50%);
+    }
+    #board i {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      border: 0 solid var(--edge);
+    }
+    aside {
+      background: var(--panel);
+      border: 1px solid #223129;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      padding: 0 18px;
+    }
+    aside h2 {
+      font-size: 19px;
+      padding: 19px 0;
+      border-bottom: 1px solid var(--line);
+      letter-spacing: -0.5px;
+    }
+    .results {
+      list-style: none;
+      flex: 1;
+      margin-top: 7px;
+    }
+    .results li {
+      font: 15px var(--mono);
+      height: 41px;
+      gap: 0;
+      color: #7f9887;
+    }
+    .results b,
+    td b {
+      color: var(--green);
+      font-weight: 500;
+    }
+    .results time {
+      color: var(--pale);
+    }
+    .results .fresh {
+      background: #1e4228;
+      border-radius: 5px;
+      margin: 0 -9px;
+      padding: 0 9px;
+    }
+    .best {
+      height: 61px;
+      border-top: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .best svg,
+    .dialogtitle svg {
+      color: var(--green);
+    }
+    .best span {
+      margin-right: auto;
+    }
+    .best b {
+      font: 700 16px var(--mono);
+      color: var(--green);
+    }
+    .results .empty {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font: 13px var(--mono);
+      color: var(--muted);
+      gap: 7px;
+    }
+    .status {
+      justify-content: center;
+      font-size: 16px;
+      min-height: 80px;
+      gap: 14px;
+    }
+    .status span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status .won {
+      color: var(--green);
+      font-weight: 600;
+    }
+    #keys {
+      display: flex;
+      gap: 9px;
+    }
+    #keys button {
+      height: 59px;
+      flex: 1;
+      font-size: 25px;
+      background: var(--key);
+      color: var(--green);
+    }
+    #keys button:disabled,
+    .primary:disabled {
+      color: #83998a;
+      border-color: #243328;
+      background: #152019;
+    }
+    button.primary {
+      background: var(--green);
+      border: 0;
+      color: #041408;
+      font-weight: 700;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #89ff9d;
+      color: #041408;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #history {
+      padding-top: 9px;
+    }
+    .title {
+      margin-bottom: 18px;
+    }
+    .title span {
+      color: var(--muted);
+      font-size: 15px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: left;
+      background: #0c110e;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #213027;
+      padding: 0 18px;
+      height: 55px;
+    }
+    th {
+      background: var(--key);
+      font-weight: 600;
+      height: 47px;
+    }
+    td:first-child,
+    td:last-child {
+      font: 17px var(--mono);
+    }
+    td:last-child,
+    th:last-child {
+      text-align: right;
+    }
+    .copy {
+      padding: 0 6px;
+      height: 33px;
+      border: 0;
+      color: #87a792;
+      vertical-align: middle;
+      margin-left: 7px;
+    }
+    dialog {
+      background: #101813;
+      color: var(--pale);
+      border: 1px solid #4a925a;
+      border-radius: 14px;
+      padding: 26px 28px 28px;
+      width: min(438px, 94vw);
+      box-shadow: 0 18px 85px #0009;
+    }
+    dialog::backdrop {
+      background: #000b;
+    }
+    .dialogtitle {
+      justify-content: flex-start;
+    }
+    .dialogtitle > svg {
+      width: 28px;
+      height: 28px;
+    }
+    .dialogtitle button {
+      margin-left: auto;
+      border: none;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+    }
+    .dialogtitle button svg {
+      color: var(--muted);
+    }
+    dialog p {
+      font-size: 14px;
+      margin: 12px 0 21px;
+      color: var(--pale);
+      line-height: 1.5;
+    }
+    .input {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 4px 6px 4px 15px;
+    }
+    .input:focus-within {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+    input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--green);
+      font: 20px var(--mono);
+      width: 100%;
+      min-width: 0;
+    }
+    input::placeholder {
+      color: #879b8c;
+    }
+    .input button {
+      border: 0;
+      padding: 0;
+      width: 43px;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+    #hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      margin: 12px 0 0;
+      color: var(--green);
+    }
+    #hint.error {
+      color: #ffd388;
+    }
+    #playid {
+      width: 100%;
+      margin-top: 22px;
+      height: 46px;
+      font-size: 17px;
+    }
+    #notice {
+      position: fixed;
+      bottom: 12px;
+      padding: 9px 15px;
+      border-radius: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--pale);
+      color: var(--bg);
+      font-weight: 600;
+    }
+    @media (max-width: 735px) {
+      main {
+        max-width: 490px;
+        padding-top: 14px;
+      }
+      header {
+        margin-bottom: 10px;
+        height: 54px;
+      }
+      h1 {
+        font-size: clamp(26px, 8vw, 39px);
+        letter-spacing: -0.8px;
+      }
+      header button {
+        white-space: nowrap;
+        min-width: 0;
+        font-size: 12px;
+        gap: 5px;
+        padding: 0 8px;
+        height: 36px;
+      }
+      header button svg {
+        width: 17px;
+      }
+      .bar {
+        flex-wrap: wrap;
+        margin-bottom: 13px;
+      }
+      .tools {
+        gap: 6px;
+      }
+      #size {
+        width: 76px;
+      }
+      #level {
+        width: 105px;
+      }
+      select {
+        font-size: 12px;
+        padding: 0 18px 0 6px;
+        height: 33px;
+      }
+      label svg {
+        right: 4px;
+      }
+      #timer {
+        font-size: 18px;
+        gap: 5px;
+      }
+      #timer svg {
+        width: 17px;
+      }
+      #active {
+        display: none;
+      }
+      .layout {
+        display: contents;
+      }
+      #game {
+        display: flex;
+        flex-direction: column;
+      }
+      aside {
+        order: 5;
+        margin-top: 20px;
+      }
+      .status {
+        min-height: 65px;
+        font-size: 13px;
+        gap: 8px;
+      }
+      .status button {
+        font-size: 12px;
+        padding: 0 8px;
+      }
+      #keys button {
+        padding: 0;
+        height: 47px;
+        font-size: 22px;
+      }
+      .results li {
+        height: 33px;
+      }
+      .results .empty {
+        min-height: 90px;
+      }
+      aside h2 {
+        font-size: 18px;
+        padding: 12px 0;
+      }
+      .best {
+        height: 44px;
+      }
+      td,
+      th {
+        padding: 0 3px;
+        font-size: 11.5px;
+        height: 48px;
+      }
+      td:first-child,
+      td:last-child {
+        font-size: 12px;
+      }
+      .copy {
+        margin: 0;
+        padding: 0 3px;
+      }
+      .copy svg {
+        width: 14px;
+      }
+      .title h2 {
+        font-size: 18px;
+      }
+      .title span {
+        font-size: 12px;
+      }
+      dialog {
+        padding: 20px;
+      }
+      dialog p,
+      #hint {
+        font-size: 13px;
+      }
+      input {
+        font-size: 16px;
+      }
+      #back {
+        font-size: 0;
+        gap: 0;
+      }
+      #back svg {
+        width: 20px;
+      }
+    }
+    @media (max-width: 397px) {
+      #timer {
+        font-size: 16px;
+      }
+      #timer svg {
+        display: none;
+      }
+      .status {
+        flex-wrap: wrap;
+        padding: 10px 0;
+      }
+      .status button {
+        height: 34px;
+      }
+      .results li {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 365px) {
+      td,
+      th,
+      td:last-child,
+      td:first-child {
+        font-size: 10px;
+      }
+      .tools {
+        gap: 3px;
+      }
+      #size {
+        width: 66px;
+      }
+      #level {
+        width: 94px;
+      }
+      select {
+        font-size: 11px;
+      }
+      #timer {
+        font-size: 14px;
+      }
+      header button {
+        font-size: 0;
+        gap: 0;
+      }
+      #timer svg {
+        display: none;
+      }
+      .bar {
+        gap: 2px;
+      }
+    }
+    @media (max-width: 355px) {
+      .results .empty {
+        font-size: 12px;
+      }
+      input {
+        font-size: 13px;
+      }
+      .dialogtitle h2 {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <button id="paste" aria-label="Paste puzzle ID" title="Play a saved puzzle by ID">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M10 3h4a2 2 0 0 1 2 2v2H8V5a2 2 0 0 1 2-2Z M12 10v7m-3-3 3 3 3-3"
+          />
+        </svg>
+        Paste ID
+      </button>
+      <h1>kenken</h1>
+      <button id="past" aria-label="History">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 5v5h5 M3 10a9 9 0 1 1 1.8 8 M12 7v5l3.5 2" />
+        </svg>
+        History</button
+      ><button id="back" hidden aria-label="Back to puzzle">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 12H4 M10 6l-6 6 6 6" />
+        </svg>
+        Back to puzzle
+      </button>
+    </header>
+    <section id="game">
+      <div class="bar">
+        <div class="tools">
+          <label
+            ><select id="size" aria-label="Board size">
+              <option value="4">4 × 4</option>
+              <option value="5">5 × 5</option>
+              <option value="6">6 × 6</option></select
+            ><svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 9l6 6 6-6" /></svg></label
+          ><label
+            ><select id="level" aria-label="Difficulty">
+              <option>Easy</option>
+              <option>Medium</option>
+              <option>Difficult</option></select
+            ><svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 9l6 6 6-6" /></svg></label
+          ><button id="active" aria-label="Copy current puzzle ID"></button>
+        </div>
+        <div id="timer">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M9 2h6 M12 2v3 M18 7l2-2 M12 9v4l3 2 M20.5 13.5a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0"
+            />
+          </svg>
+          <span id="elapsed"></span>
+        </div>
+      </div>
+      <div class="layout">
+        <div id="board" aria-label="Puzzle"></div>
+        <aside>
+          <h2>Recent solves</h2>
+          <ul class="results" id="rows"></ul>
+          <div class="best">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 3h12v5q0 7-6 7t-6-7Z M6 5H2q0 6 5 6 M18 5h4q0 6-5 6 M12 15v5 M8 21h8" />
+            </svg>
+            <span>Best</span><b id="best"></b>
+          </div>
+        </aside>
+      </div>
+      <div class="status">
+        <span id="status" aria-live="polite"></span
+        ><button class="primary" id="next" hidden>
+          Next puzzle
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 12h16 M14 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+      <div id="keys"></div>
+    </section>
+    <section id="history" hidden>
+      <div class="title">
+        <h2>Solve history</h2>
+        <span>Newest first</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Puzzle ID</th>
+            <th>Size</th>
+            <th>Difficulty</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="entries"></tbody>
+      </table>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="heading">
+    <form id="entry">
+      <div class="dialogtitle">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M10 3h4a2 2 0 0 1 2 2v2H8V5a2 2 0 0 1 2-2Z M12 10v7m-3-3 3 3 3-3"
+          />
+        </svg>
+        <h2 id="heading">Play by ID</h2>
+        <button id="close" type="button" aria-label="Close">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 5L19 19M19 5L5 19" />
+          </svg>
+        </button>
+      </div>
+      <p>Enter a puzzle ID saved on this device.</p>
+      <div class="input">
+        <input
+          autofocus
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="off"
+          id="code"
+          aria-label="Puzzle ID"
+          placeholder="Paste or type a puzzle ID"
+        /><button
+          type="button"
+          id="clipboard"
+          title="Paste from clipboard"
+          aria-label="Paste from clipboard"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M10 3h4a2 2 0 0 1 2 2v2H8V5a2 2 0 0 1 2-2Z M12 10v7m-3-3 3 3 3-3"
+            />
+          </svg>
+        </button>
+      </div>
+      <div id="hint" role="status" hidden></div>
+      <button class="primary" id="playid" disabled>
+        Play puzzle
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 12h16 M14 6l6 6-6 6" />
+        </svg>
+      </button>
+    </form>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+  <script>
+    const icons = {
+        clip: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M10 3h4a2 2 0 0 1 2 2v2H8V5a2 2 0 0 1 2-2Z M12 10v7m-3-3 3 3 3-3"/></svg>',
+        close:
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19M19 5L5 19"/></svg>',
+        copy: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2Z M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>',
+        alert:
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5m0 3v.1 M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg>',
+        history:
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v5h5 M3 10a9 9 0 1 1 1.8 8 M12 7v5l3.5 2"/></svg>',
+        clock:
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6 M12 2v3 M18 7l2-2 M12 9v4l3 2 M20.5 13.5a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0"/></svg>',
+        down: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+        next: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16 M14 6l6 6-6 6"/></svg>',
+        back: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4 M10 6l-6 6 6 6"/></svg>',
+        tick: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0 M7.8 12l3 3 5.6-6"/></svg>',
+        trophy:
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v5q0 7-6 7t-6-7Z M6 5H2q0 6 5 6 M18 5h4q0 6-5 6 M12 15v5 M8 21h8"/></svg>',
+      },
+      puzzles = [
+        {
+          id: "x6MDMgUHtw",
+          values: "216543421635345216654321163452532164",
+          n: 6,
+          cage: "AABBCDAEEBCDFGHHIIFJJHKILMNOPPLMNOQQ",
+          clues: {
+            0: "8×",
+            2: "180×",
+            4: "1−",
+            5: "15×",
+            7: "1−",
+            12: "18×",
+            13: "4",
+            14: "10+",
+            16: "6×",
+            19: "1−",
+            22: "2",
+            24: "5×",
+            25: "3−",
+            26: "5+",
+            27: "3−",
+            28: "10×",
+            34: "2−",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x6WTgJnpbX",
+          values: "654312563124231465425631146253312546",
+          n: 6,
+          cage: "AABCCDEABFFDGGHFIDJGHKKLJMNKOLJMNNOO",
+          clues: {
+            0: "17+",
+            2: "12×",
+            3: "3×",
+            5: "40×",
+            6: "5",
+            9: "7+",
+            12: "12×",
+            14: "6+",
+            16: "6",
+            18: "8+",
+            21: "11+",
+            23: "2−",
+            25: "5+",
+            26: "60×",
+            28: "120×",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x6P5qECG8Q",
+          values: "654123435261346512261435123654512346",
+          n: 6,
+          cage: "AAABBCDEFBGCHEFFGCHIIJKKHLLJMKNNNOMM",
+          clues: {
+            0: "120×",
+            3: "5+",
+            5: "6×",
+            6: "4",
+            7: "7+",
+            8: "150×",
+            10: "6×",
+            12: "6+",
+            19: "6×",
+            21: "2−",
+            22: "60×",
+            25: "6×",
+            28: "120×",
+            30: "8+",
+            33: "3",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x6eGVm7hee",
+          values: "523641314526256314462153135462641235",
+          n: 6,
+          cage: "AABBCCDAEFFGHIIJKGHLMJKGNLMOPPNNMOQQ",
+          clues: {
+            0: "10×",
+            2: "3−",
+            4: "4×",
+            6: "3",
+            8: "4",
+            9: "7+",
+            11: "72×",
+            12: "8×",
+            13: "30×",
+            15: "3×",
+            16: "4−",
+            19: "18×",
+            20: "8+",
+            24: "24×",
+            27: "2−",
+            28: "4−",
+            34: "8+",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x6LBV5kif2",
+          values: "321564146325564132412653635241253416",
+          n: 6,
+          cage: "AABBCDEEBFCDEGGFHHIJJFKKIILLMMNNNOPP",
+          clues: {
+            0: "6×",
+            2: "30×",
+            4: "12×",
+            5: "9+",
+            6: "10+",
+            9: "18×",
+            13: "10+",
+            16: "6×",
+            18: "13+",
+            19: "2×",
+            22: "8+",
+            26: "3−",
+            28: "4×",
+            30: "30×",
+            33: "4",
+            34: "7+",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x6jEdlQGKM",
+          values: "521436642351413265164523235614356142",
+          n: 6,
+          cage: "AABCCDEEFFFDGGHIIDJKHLMMJKHLNNJKOPPP",
+          clues: {
+            0: "10×",
+            2: "1",
+            3: "7+",
+            5: "12+",
+            6: "2−",
+            8: "10+",
+            12: "4×",
+            14: "12+",
+            15: "8+",
+            18: "6×",
+            19: "90×",
+            21: "30×",
+            22: "1−",
+            28: "4×",
+            32: "6",
+            33: "7+",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x6r7qAGDh9",
+          values: "261453543126456231124365632514315642",
+          n: 6,
+          cage: "ABCCDDABBCEEFGGHIIFJGHKKLJJMNOLLMMNN",
+          clues: {
+            0: "3−",
+            1: "13+",
+            2: "6+",
+            4: "8+",
+            10: "8+",
+            12: "3−",
+            13: "15+",
+            15: "6×",
+            16: "3×",
+            19: "7+",
+            22: "1−",
+            24: "10+",
+            27: "16+",
+            28: "7+",
+            29: "4",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x4v4WQecNk",
+          values: "4231134231242413",
+          n: 4,
+          cage: "AABCDEBCFEGHFIGH",
+          clues: { 0: "2−", 2: "7+", 3: "3+", 4: "1", 5: "2−", 8: "1−", 10: "3+", 11: "7+", 13: "4" },
+          difficulty: "Easy",
+        },
+        {
+          id: "x5fMbePUwb",
+          values: "3541221534523411425343125",
+          n: 5,
+          cage: "AAABBAACCBDDDDEFFDEEFGGEE",
+          clues: { 0: "120×", 3: "7+", 7: "2−", 10: "240×", 14: "16+", 15: "9+", 21: "3÷" },
+          difficulty: "Difficult",
+        },
+        {
+          id: "x5gXUTVCC2",
+          values: "4325112435513242451335142",
+          n: 5,
+          cage: "AABCCDEBFCDEGFHDIGHHJIKKK",
+          clues: {
+            0: "12×",
+            2: "2−",
+            3: "25×",
+            5: "8+",
+            6: "2×",
+            8: "5+",
+            12: "2−",
+            14: "8+",
+            16: "1−",
+            20: "3",
+            22: "8×",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x42eXXDwBM",
+          values: "1243213434214312",
+          n: 4,
+          cage: "AABCDEBFDGGFHHII",
+          clues: { 0: "1−", 2: "7+", 3: "3", 4: "1−", 5: "1", 7: "5+", 9: "6+", 12: "7+", 14: "1−" },
+          difficulty: "Easy",
+        },
+        {
+          id: "x4VtvfPWpZ",
+          values: "4132321414232341",
+          n: 4,
+          cage: "AAABCCDBEFFBEGGG",
+          clues: { 0: "8+", 3: "24×", 4: "1−", 6: "1", 8: "1−", 9: "8×", 13: "12×" },
+          difficulty: "Medium",
+        },
+        {
+          id: "x4girSbx0J",
+          values: "1243231441323421",
+          n: 4,
+          cage: "AABBABBCDECCDEFF",
+          clues: { 0: "4×", 2: "11+", 7: "9+", 8: "7+", 9: "3−", 14: "2÷" },
+          difficulty: "Difficult",
+        },
+        {
+          id: "x5xwDWrYuJ",
+          values: "5124312354234153452145132",
+          n: 5,
+          cage: "AABCDEEBCDFGHHIFJJKILMMKN",
+          clues: {
+            0: "6+",
+            2: "5+",
+            3: "9+",
+            4: "1−",
+            5: "1−",
+            10: "1−",
+            11: "3",
+            12: "5+",
+            14: "6+",
+            16: "9+",
+            18: "5+",
+            20: "4",
+            21: "6+",
+            24: "2",
+          },
+          difficulty: "Easy",
+        },
+        {
+          id: "x5zdLXixLh",
+          values: "4251354321251341324531452",
+          n: 5,
+          cage: "ABBCCAADDEFGGHEIGJHHIJJKK",
+          clues: {
+            0: "13+",
+            1: "10×",
+            3: "3×",
+            7: "6×",
+            9: "3−",
+            10: "2",
+            11: "15×",
+            13: "60×",
+            15: "3×",
+            17: "7+",
+            23: "7+",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x5AjMT6Sbj",
+          values: "5213414352314254521323541",
+          n: 5,
+          cage: "ABBCCABDEEBBDFEGHHFIGGGGI",
+          clues: {
+            0: "5÷",
+            1: "11+",
+            3: "12×",
+            7: "1−",
+            8: "50×",
+            13: "1−",
+            15: "18+",
+            16: "7+",
+            19: "2−",
+          },
+          difficulty: "Difficult",
+        },
+        {
+          id: "x6HOZZ3f88",
+          values: "324651635412416235162543253164541326",
+          n: 6,
+          cage: "ABCCDEABFGDEHHFIJKLMMIJKLNNOPPQRRSST",
+          clues: {
+            0: "9+",
+            1: "1−",
+            2: "2−",
+            4: "6+",
+            5: "3+",
+            8: "1−",
+            9: "4",
+            12: "5+",
+            15: "3−",
+            16: "1−",
+            17: "2−",
+            18: "1−",
+            19: "8+",
+            25: "8+",
+            27: "1",
+            28: "2−",
+            30: "5",
+            31: "3−",
+            33: "5+",
+            35: "6",
+          },
+          difficulty: "Easy",
+        },
+        {
+          id: "x6xHjDbQXs",
+          values: "651243265314416532324165543621132456",
+          n: 6,
+          cage: "ABCCDDABBEFFGGHIJJKKHILJKMMNLOPPPNLO",
+          clues: {
+            0: "4−",
+            1: "16+",
+            2: "2×",
+            4: "1−",
+            9: "3",
+            10: "5+",
+            12: "4×",
+            14: "24×",
+            15: "5×",
+            16: "10+",
+            18: "30×",
+            22: "60×",
+            25: "12×",
+            27: "24×",
+            29: "5−",
+            30: "6×",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x6VIO5D5Ns",
+          values: "351246463125635412142563216354524631",
+          n: 6,
+          cage: "AABBCCDDBBCCEDDFFGEEDHGGIJJHHGIIJHKK",
+          clues: {
+            0: "2−",
+            2: "7+",
+            4: "17+",
+            6: "20+",
+            12: "24×",
+            15: "4÷",
+            17: "144×",
+            21: "19+",
+            24: "20×",
+            25: "11+",
+            34: "3×",
+          },
+          difficulty: "Difficult",
+        },
+        {
+          id: "x42CsHnZlV",
+          values: "1423431232412134",
+          n: 4,
+          cage: "ABBCADDEFFGEHHII",
+          clues: { 0: "3−", 1: "2−", 3: "3", 5: "4+", 7: "1−", 8: "1−", 10: "4", 12: "3+", 14: "7+" },
+          difficulty: "Easy",
+        },
+        {
+          id: "x4Ps2psv8k",
+          values: "2134432112433412",
+          n: 4,
+          cage: "AABCDEBBDEFGDFFG",
+          clues: { 0: "3+", 2: "6+", 3: "4", 4: "12×", 5: "5+", 10: "16×", 11: "1−" },
+          difficulty: "Medium",
+        },
+        {
+          id: "x4M6LMOIKk",
+          values: "1432312423414213",
+          n: 4,
+          cage: "AABBACDEFCDEFCGG",
+          clues: { 0: "8+", 2: "5+", 5: "6×", 6: "2÷", 7: "4÷", 8: "2−", 14: "4+" },
+          difficulty: "Difficult",
+        },
+        {
+          id: "x54PtFEpxq",
+          values: "5312412435352412451341352",
+          n: 5,
+          cage: "ABBCDAEEFDGGHFIJJHKLMMNKL",
+          clues: {
+            0: "6+",
+            1: "4+",
+            3: "2",
+            4: "9+",
+            6: "6+",
+            8: "7+",
+            10: "2−",
+            12: "7+",
+            14: "1",
+            15: "2−",
+            18: "6+",
+            19: "1−",
+            20: "3−",
+            22: "3",
+          },
+          difficulty: "Easy",
+        },
+        {
+          id: "x5uApEHM16",
+          values: "1325432145415235431225431",
+          n: 5,
+          cage: "AAABCDDEFCGGEFCHIIJJHIKKK",
+          clues: {
+            0: "6+",
+            3: "5",
+            4: "12+",
+            5: "5+",
+            7: "6+",
+            8: "2−",
+            10: "4×",
+            15: "10×",
+            16: "12+",
+            18: "3+",
+            22: "12×",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x5chQZWh2q",
+          values: "5134245213124352315434521",
+          n: 5,
+          cage: "AABBCAADCCAEDFFGEGFFGGGHH",
+          clues: { 0: "16+", 2: "7+", 4: "6+", 7: "2−", 11: "6×", 13: "17+", 15: "15+", 23: "2÷" },
+          difficulty: "Difficult",
+        },
+        {
+          id: "x6jXqSZgVz",
+          values: "346512125346531624654231462153213465",
+          n: 6,
+          cage: "AABCCDEFGHIIJFGKKLJMMNNLOOPPQRSTTUUR",
+          clues: {
+            0: "7+",
+            2: "6",
+            3: "6+",
+            5: "2",
+            6: "1",
+            7: "1−",
+            8: "6+",
+            9: "3",
+            10: "10+",
+            12: "11+",
+            15: "4−",
+            17: "3−",
+            19: "1−",
+            21: "1−",
+            24: "10+",
+            26: "3+",
+            28: "5",
+            29: "8+",
+            30: "2",
+            31: "2−",
+            33: "10+",
+          },
+          difficulty: "Easy",
+        },
+        {
+          id: "x6hjjC2rRF",
+          values: "654132312546465321231654546213123465",
+          n: 6,
+          cage: "AABBBCDDEFFCGGEFHIJKLHHIJKLMMNOOOMPP",
+          clues: {
+            0: "30×",
+            2: "8+",
+            5: "4−",
+            6: "3×",
+            8: "10×",
+            9: "12+",
+            12: "2−",
+            16: "13+",
+            17: "3−",
+            18: "7+",
+            19: "12×",
+            20: "7+",
+            27: "7+",
+            29: "3",
+            30: "6×",
+            34: "1−",
+          },
+          difficulty: "Medium",
+        },
+        {
+          id: "x62o4uFGsN",
+          values: "216543563124435612352461124356641235",
+          n: 6,
+          cage: "AABBCDAAECCDFEECGGFHIJKKFHIJJKLLMMKK",
+          clues: {
+            0: "60×",
+            2: "30×",
+            4: "13+",
+            5: "1−",
+            8: "45×",
+            12: "12×",
+            16: "3+",
+            19: "7+",
+            20: "2−",
+            21: "60×",
+            22: "540×",
+            30: "2−",
+            32: "2÷",
+          },
+          difficulty: "Difficult",
+        },
+      ],
+      sample = [
+        { id: "x6eGVm7hee", time: "01:42:816" },
+        { id: "x6MDMgUHtw", time: "02:07:045" },
+        { id: "x6WTgJnpbX", time: "01:56:380" },
+        { id: "x4v4WQecNk", time: "00:46:112" },
+        { id: "x6P5qECG8Q", time: "02:31:712" },
+        { id: "x5fMbePUwb", time: "04:16:520" },
+        { id: "x6LBV5kif2", time: "02:14:906" },
+        { id: "x5gXUTVCC2", time: "01:38:254" },
+      ];
+    const $ = (id) => document.getElementById(id),
+      lookup = (id) => puzzles.find((p) => p.id === id);
+    const duration = (ms) =>
+      [Math.floor(ms / 60000), Math.floor(ms / 1000) % 60, ms % 1000]
+        .map((n, i) => String(n).padStart(i === 2 ? 3 : 2, "0"))
+        .join(":");
+    const ms = (t) => t.split(":").reduce((v, d, i) => v * (i == 2 ? 1000 : 60) + Number(d), 0);
+    let log = sample.slice(1),
+      p,
+      answer,
+      selected,
+      done,
+      startTime,
+      undo,
+      redo,
+      toast;
+    try {
+      const saved = JSON.parse(localStorage.getItem("kenken.neon.demo.v1"));
+      if (Array.isArray(saved))
+        log = saved.filter((r) => lookup(r?.id) && /^\d{2,}:\d\d:\d{3}$/.test(r.time));
+    } catch {}
+    function tick() {
+      if (!done) $("elapsed").textContent = duration(Math.floor(performance.now() - startTime));
+    }
+    function recent() {
+      const list = log.filter((r) => lookup(r.id).n === p.n && lookup(r.id).difficulty === p.difficulty);
+      $("rows").innerHTML =
+        list
+          .slice(0, 6)
+          .map(
+            ({ id, time }, i) =>
+              '<li class="' +
+              (done && !i ? "fresh" : "") +
+              '"><b>' +
+              id +
+              "</b> : <time>" +
+              time +
+              "</time></li>",
+          )
+          .join("") || '<li class="empty"><b>No solves yet</b>Your times will appear here.</li>';
+      $("best").textContent = list.length ? duration(Math.min(...list.map((r) => ms(r.time)))) : "—";
+    }
+    function start(board) {
+      p = board;
+      done = false;
+      answer = Array(p.n * p.n).fill("");
+      selected = null;
+      undo = [];
+      redo = [];
+      $("size").value = p.n;
+      $("level").value = p.difficulty;
+      $("active").innerHTML = p.id + icons.copy;
+      $("next").hidden = true;
+      $("board").className = "";
+      $("board").innerHTML = "";
+      $("keys").innerHTML = "";
+      $("board").style.gridTemplate = "repeat(" + p.n + ",1fr) / repeat(" + p.n + ",1fr)";
+      for (let i = 0; i < answer.length; i++) {
+        const cell = document.createElement("button"),
+          c = i % p.n,
+          r = Math.floor(i / p.n);
+        cell.innerHTML = "<small>" + (p.clues[i] || "") + "</small><strong></strong><i></i>";
+        cell.setAttribute(
+          "aria-label",
+          "Row " + (r + 1) + ", column " + (c + 1) + " " + (p.clues[i] || ""),
+        );
+        const edge = cell.lastChild.style;
+        if (c)
+          edge.borderLeft = p.cage[i] === p.cage[i - 1] ? "1px solid #394d40" : "3px solid var(--edge)";
+        if (r)
+          edge.borderTop = p.cage[i] === p.cage[i - p.n] ? "1px solid #394d40" : "3px solid var(--edge)";
+        cell.onclick = () => choose(i);
+        $("board").append(cell);
+      }
+      for (let i = 1; i <= p.n; i++) {
+        const key = document.createElement("button");
+        key.textContent = i;
+        key.onclick = () => edit(String(i));
+        $("keys").append(key);
+      }
+      $("status").className = "";
+      $("status").textContent = "Select a cell to begin.";
+      recent();
+      historyView(false);
+      startTime = performance.now();
+      tick();
+    }
+    function choose(i) {
+      if (done) return;
+      selected = i;
+      [...$("board").children].forEach((b, j) => b.classList.toggle("selected", i === j));
+      $("status").textContent = "Enter a number from 1 to " + p.n + ".";
+    }
+    function update(i, v) {
+      choose(i);
+      answer[i] = v;
+      $("board").children[i].querySelector("strong").textContent = v;
+      if (answer.join("") === p.values) {
+        tick();
+        done = true;
+        log.unshift({ id: p.id, time: $("elapsed").textContent });
+        try {
+          localStorage.setItem("kenken.neon.demo.v1", JSON.stringify(log));
+        } catch {}
+        $("board").className = "done";
+        for (const b of document.querySelectorAll("#board button,#keys button")) {
+          b.disabled = true;
+          b.classList.remove("selected");
+        }
+        $("next").hidden = false;
+        $("status").className = "won";
+        $("status").innerHTML = icons.tick + "Solved in " + log[0].time;
+        recent();
+      }
+    }
+    function edit(v) {
+      if (done || selected === null || answer[selected] === v) return;
+      undo.push([selected, answer[selected], v]);
+      redo = [];
+      update(selected, v);
+    }
+    function change() {
+      const options = puzzles.filter(
+        (b) => b.n === +$("size").value && b.difficulty === $("level").value,
+      );
+      start(options[(options.indexOf(p) + 1) % options.length]);
+    }
+    $("size").onchange = $("level").onchange = $("next").onclick = change;
+    function historyView(show) {
+      $("history").hidden = $("back").hidden = !show;
+      $("game").hidden = $("past").hidden = show;
+      if (!show) return;
+      $("entries").innerHTML =
+        log
+          .map(({ id, time }) => {
+            const b = lookup(id);
+            return (
+              "<tr><td><b>" +
+              id +
+              '</b><button class="copy" title="Copy ID" aria-label="Copy ' +
+              id +
+              '" data-id="' +
+              id +
+              '">' +
+              icons.copy +
+              "</button></td><td>" +
+              b.n +
+              " × " +
+              b.n +
+              "</td><td>" +
+              b.difficulty +
+              "</td><td>" +
+              time +
+              "</td></tr>"
+            );
+          })
+          .join("") || '<tr><td colspan="4">No solves yet</td></tr>';
+      document.querySelectorAll(".copy").forEach((btn) => (btn.onclick = () => copy(btn.dataset.id)));
+    }
+    async function copy(id) {
+      try {
+        await navigator.clipboard.writeText(id);
+        $("notice").textContent = "Puzzle ID copied";
+        $("notice").hidden = false;
+        clearTimeout(toast);
+        toast = setTimeout(() => ($("notice").hidden = true), 1600);
+      } catch {
+        window.prompt("Copy this puzzle ID", id);
+      }
+    }
+    $("active").onclick = () => copy(p.id);
+    $("past").onclick = () => historyView(true);
+    $("back").onclick = () => historyView(false);
+    $("paste").onclick = () => {
+      $("code").value = "";
+      check();
+      $("modal").showModal();
+      $("code").focus();
+    };
+    $("close").onclick = () => $("modal").close();
+    function check(submit = false) {
+      const id = $("code").value.trim(),
+        b = lookup(id),
+        valid = /^x[456][a-zA-Z0-9]{8}$/.test(id);
+      $("hint").hidden = !submit && !b;
+      $("hint").className = b ? "" : "error";
+      $("hint").innerHTML = b
+        ? icons.tick + b.n + " × " + b.n + " · " + b.difficulty
+        : icons.alert +
+          (valid
+            ? "Puzzle not found on this device."
+            : "Use x4, x5 or x6 followed by 8 letters or digits.");
+      $("playid").disabled = !id;
+      return b;
+    }
+    $("clipboard").onclick = async () => {
+      try {
+        $("code").value = await navigator.clipboard.readText();
+        check();
+      } catch {
+        $("hint").hidden = false;
+        $("hint").className = "";
+        $("hint").textContent = "Paste into the field using Ctrl+V or the paste menu.";
+      }
+      $("code").focus();
+    };
+    $("code").oninput = () => check();
+    $("entry").onsubmit = (e) => {
+      e.preventDefault();
+      const b = check(true);
+      if (b) {
+        $("modal").close();
+        start(b);
+      } else $("code").select();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (
+        $("modal").open ||
+        $("game").hidden ||
+        done ||
+        e.target.tagName === "SELECT" ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey
+      )
+        return;
+      const k = e.key.toLowerCase();
+      if (k === "z" || k === "y") {
+        let from = k === "z" ? undo : redo,
+          to = k === "z" ? redo : undo;
+        if (from.length) {
+          let op = from.pop();
+          to.push(op);
+          update(op[0], op[k === "z" ? 1 : 2]);
+        }
+      } else if (k === "delete" || k === "backspace") {
+        e.preventDefault();
+        edit("");
+      } else if (/^[1-6]$/.test(k) && +k <= p.n) edit(k);
+    });
+    start(puzzles[3]);
+    setInterval(() => tick(), 32);
+  </script>
+</html>
