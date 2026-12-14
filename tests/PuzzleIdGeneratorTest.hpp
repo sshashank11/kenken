@@ -1,8 +1,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cstdlib>
-#include <string_view>
 #include <cxxtest/TestSuite.h>
 #include "GridFixture.hpp"
 #include "../puzzle_id/PuzzleIdGenerator.hpp"
@@ -27,35 +25,6 @@ class PuzzleIdGeneratorTest : public CxxTest::TestSuite {
         return cages;
     }
 
-    static Puzzle<PuzzleSize::x6> pairedPuzzle(std::string_view clues)
-    {
-        // One symbol per consecutive horizontal pair. '=' leaves the two givens separate.
-        const test::GridFixture<PuzzleSize::x6> fixture;
-        std::vector<Cage> cages;
-        for (std::size_t i = 0; i < clues.size(); ++i) {
-            const auto& left = fixture.cages[2 * i];
-            const auto& right = fixture.cages[2 * i + 1];
-            const Cell a = left.getCells().front(), b = right.getCells().front();
-            const std::vector<Cell> pair{a, b};
-            switch (clues[i]) {
-            case '=':
-                cages.push_back(left);
-                cages.push_back(right);
-                break;
-            case '+':
-                cages.emplace_back(pair, a.value + b.value, Operation::Addition);
-                break;
-            case '-':
-                cages.emplace_back(pair, std::abs(a.value - b.value), Operation::Subtraction);
-                break;
-            case '*':
-                cages.emplace_back(pair, a.value * b.value, Operation::Multiplication);
-                break;
-            }
-        }
-        return Puzzle<PuzzleSize::x6>(std::move(cages), Difficulty::Easy);
-    }
-
 public:
     void testFormatAndRepeatability()
     {
@@ -67,8 +36,7 @@ public:
 
     void testRealShortHashCollision()
     {
-        const auto first = pairedPuzzle("======+=+=+=**-++-");
-        const auto second = pairedPuzzle("======-++=--++--=*");
+        const auto [first, second] = test::collidingPuzzles();
         TS_ASSERT_EQUALS(PuzzleIdGenerator{}.generate(second), "x6KuzMz6pY");
 
         PuzzleIdGenerator ids;

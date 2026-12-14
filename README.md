@@ -61,9 +61,12 @@ their cells, or changing only the difficulty label, preserves the ID.
 The first 64 bits of the digest select one of 62⁸ suffixes. If two different
 puzzles land on the same ID, the first keeps it and the generator tries the
 next suffix. It compares the full puzzle encodings to recognize repeats.
-Assignments live in memory for that generator's lifetime. To preserve them
-across restarts, store the IDs alongside the puzzles and replay the puzzles
-in their original assignment order. The short ID alone cannot recover a puzzle.
+
+Standalone generators keep assignments in memory. For replay across restarts,
+use [`PuzzleCache`](play/PuzzleCache.hpp) as the collection's ID generator.
+`cache.store(puzzle)` or `cache.store(session)` returns the assigned ID and
+saves the solution and cages. The short ID alone cannot recover a lost board.
+See [replay from History](play/README.md#replay-from-history) for integration.
 
 ## Running the tests
 

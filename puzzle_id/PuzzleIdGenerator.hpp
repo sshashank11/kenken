@@ -13,13 +13,29 @@
 #include "../model/Puzzle.hpp"
 #include "Sha256.hpp"
 
+namespace kenken::play {
+class PuzzleCache;
+}
+
 // Keep one generator per collection. Each issued ID belongs to exactly one puzzle
 // for the lifetime of this generator, even if two puzzles share a short hash.
 class PuzzleIdGenerator {
 public:
     template <PuzzleSize S> std::string generate(const Puzzle<S>& puzzle)
     {
-        auto key = encode(puzzle);
+        return assign(encode(puzzle), [this](const std::string& id, std::string& key) {
+            // try_emplace leaves key intact if the ID is already taken.
+            const auto [entry, inserted] = issued_.try_emplace(id, std::move(key));
+            return inserted || entry->second == key;
+        });
+    }
+
+private:
+    friend class kenken::play::PuzzleCache;
+
+    // Both storage backends accept a free ID or an exact repeat, and skip collisions.
+    static std::string assign(std::string key, auto tryClaim)
+    {
         const auto digest = kenken::detail::sha256(key);
         const auto hash = (std::uint64_t{digest[0]} << 32) | digest[1];
         const auto start = hash % capacity;
@@ -33,16 +49,13 @@ public:
                 value /= alphabet.size();
             }
 
-            // try_emplace leaves key intact if the ID is already taken.
-            const auto [entry, inserted] = issued_.try_emplace(id, std::move(key));
-            if (inserted || entry->second == key)
+            if (tryClaim(id, key))
                 return id;
             candidate = (candidate + 1) % capacity;
         } while (candidate != start);
         throw std::overflow_error("No puzzle IDs left for this board size");
     }
 
-private:
     static constexpr std::string_view alphabet =
         "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     static constexpr std::size_t suffixLength = 8;

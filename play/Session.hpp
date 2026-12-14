@@ -47,6 +47,8 @@ public:
     }
 
 private:
+    friend class PuzzleCache;
+
     Puzzle<S> puzzle_;
     std::vector<Clue> clues_;
     user::Solution<S> answers_;
