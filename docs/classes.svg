@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1380" viewBox="0 0 1440 1380" role="img" aria-labelledby="title desc">
+  <title id="title">KenKen class diagram</title>
+  <desc id="desc">The difficulty classes derive from iGenerator. It creates PuzzleBuilder, uses three validators and returns Puzzle. Each puzzle owns one grid containing cages and their cells.</desc>
+  <rect x="0" y="0" width="1440" height="1380" rx="0" fill="#f7fafc" stroke="none" stroke-width="2"/>
+  <text x="44" y="57" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#122e46">KenKen class diagram</text>
+  <text x="995" y="55" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#3f586c">S  =  PuzzleSize template argument</text>
+  <rect x="44" y="96" width="424" height="138" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="62" y="131" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2255a6">GeneratorEasy&lt;S&gt;</text>
+  <path d="M44 149 h424" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="62" y="180" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getDifficulty() → Difficulty</text>
+  <text x="62" y="209" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− rules() → GeneratorRules</text>
+  <rect x="508" y="96" width="424" height="138" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="526" y="131" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2255a6">GeneratorMedium&lt;S&gt;</text>
+  <path d="M508 149 h424" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="526" y="180" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getDifficulty() → Difficulty</text>
+  <text x="526" y="209" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− rules() → GeneratorRules</text>
+  <rect x="972" y="96" width="424" height="138" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="990" y="131" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2255a6">GeneratorDifficult&lt;S&gt;</text>
+  <path d="M972 149 h424" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="990" y="180" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getDifficulty() → Difficulty</text>
+  <text x="990" y="209" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− rules() → GeneratorRules</text>
+  <path d="M256 234 V269 H1184 V234 M720 234 V299" stroke="#2255a6" stroke-width="2.5" fill="none"/>
+  <path d="M720 315 l-11 -17 h22 Z" fill="white" stroke="#2255a6" stroke-width="2.5"/>
+  <rect x="44" y="316" width="369" height="210" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="62" y="351" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2255a6">GeneratorRules</text>
+  <path d="M44 369 h369" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="62" y="400" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ maxCageSize</text>
+  <text x="62" y="429" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ minSinglePercent</text>
+  <text x="62" y="458" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ maxSinglePercent</text>
+  <text x="62" y="487" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ operations  ·  vector&lt;Operation&gt;</text>
+  <rect x="511" y="316" width="418" height="310" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="529" y="351" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2255a6">iGenerator&lt;S&gt;</text>
+  <path d="M511 369 h418" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="529" y="400" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ virtual ~iGenerator()</text>
+  <text x="529" y="429" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getDifficulty() → Difficulty  *</text>
+  <text x="529" y="458" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c"># rules() → GeneratorRules  *</text>
+  <text x="529" y="487" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ generate() → Puzzle&lt;S&gt;</text>
+  <text x="529" y="516" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ generate(rng) → Puzzle&lt;S&gt;</text>
+  <text x="529" y="545" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ validate(cages) → void</text>
+  <text x="529" y="574" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− validateAndCheckUniqueness(cages)</text>
+  <rect x="44" y="612" width="369" height="280" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="62" y="647" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2255a6">PuzzleBuilder&lt;S&gt;</text>
+  <path d="M44 665 h369" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="62" y="696" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− board, rows, columns</text>
+  <text x="62" y="725" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− rng  ·  mt19937 reference</text>
+  <text x="62" y="754" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− fill(index) → bool</text>
+  <text x="62" y="783" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− cyclic() → bool</text>
+  <text x="62" y="812" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− grow(start, used) → vector&lt;Cell&gt;</text>
+  <text x="62" y="841" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− makeCage(cells) → Cage</text>
+  <text x="62" y="870" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ tryLayout() → vector&lt;Cage&gt;</text>
+  <path d="M511 408 H424" stroke="#006964" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+  <path d="M414 408 l12 -7 v14 Z" fill="#006964"/>
+  <text x="425" y="392" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#006964">returns</text>
+  <path d="M226 612 V586" stroke="#122e46" stroke-width="2.5" fill="none"/>
+  <path d="M226 612 l-8 -13 8 -13 8 13 Z" fill="#122e46"/>
+  <path d="M226 586 V526" stroke="#122e46" stroke-width="2.5" fill="none"/>
+  <text x="240" y="578" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#122e46">1</text>
+  <path d="M560 626 V700 H424" stroke="#006964" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+  <path d="M414 700 l12 -7 v14 Z" fill="#006964"/>
+  <text x="455" y="685" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#006964">creates</text>
+  <rect x="1027" y="316" width="369" height="130" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="1045" y="351" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#006964">GridValidator&lt;S&gt;</text>
+  <path d="M1027 369 h369" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="1045" y="400" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ validateDefinition(cages)</text>
+  <rect x="1027" y="498" width="369" height="130" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="1045" y="533" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#006964">CageValidator</text>
+  <path d="M1027 551 h369" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="1045" y="582" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ validateDefinition(cells, op, target)</text>
+  <text x="1045" y="611" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− rawCells_  ·  coordinate set</text>
+  <rect x="1027" y="680" width="369" height="130" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="1045" y="715" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#006964">UniquenessValidator&lt;S&gt;</text>
+  <path d="M1027 733 h369" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="1045" y="764" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ hasUniqueSolution(cages) → bool</text>
+  <text x="1045" y="793" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− Search  ·  nested type</text>
+  <path d="M929 472 H976 M976 381 V745 M976 381 H1017 M976 563 H1017 M976 745 H1017" stroke="#006964" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+  <path d="M1026 381 l-12 -7 v14 Z" fill="#006964"/>
+  <path d="M1026 563 l-12 -7 v14 Z" fill="#006964"/>
+  <path d="M1026 745 l-12 -7 v14 Z" fill="#006964"/>
+  <path d="M720 626 V867 H1000 V948" stroke="#006964" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+  <path d="M1000 958 l-7 -12 h14 Z" fill="#006964"/>
+  <text x="735" y="788" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#006964">returns</text>
+  <path d="M413 844 H489 V930 H160 V949" stroke="#006964" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+  <path d="M160 958 l-7 -12 h14 Z" fill="#006964"/>
+  <text x="250" y="919" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#006964">creates</text>
+  <rect x="44" y="959" width="276" height="216" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="62" y="994" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#122e46">Cage</text>
+  <path d="M44 1012 h276" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="62" y="1043" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− target_  ·  int</text>
+  <text x="62" y="1072" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− op_  ·  Operation</text>
+  <text x="62" y="1101" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getTarget()</text>
+  <text x="62" y="1130" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getOperation()</text>
+  <text x="62" y="1159" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getCells()</text>
+  <rect x="406" y="959" width="362" height="274" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="424" y="994" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#122e46">Grid&lt;S&gt;</text>
+  <path d="M406 1012 h362" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="424" y="1043" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− solutionValues_  ·  S × S</text>
+  <text x="424" y="1072" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ size()</text>
+  <text x="424" y="1101" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ cages() → const vector&lt;Cage&gt;&amp;</text>
+  <text x="424" y="1130" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ inBounds(x, y)</text>
+  <text x="424" y="1159" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ valueAt(x, y)</text>
+  <text x="424" y="1188" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ operator==(reference)</text>
+  <text x="424" y="1217" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ mismatchedCells(reference)</text>
+  <rect x="864" y="959" width="312" height="178" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="882" y="994" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#122e46">Puzzle&lt;S&gt;</text>
+  <path d="M864 1012 h312" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="882" y="1043" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">− d_  ·  Difficulty</text>
+  <text x="882" y="1072" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ size()</text>
+  <text x="882" y="1101" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ grid() → const Grid&lt;S&gt;&amp;</text>
+  <text x="882" y="1130" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ getDifficulty()</text>
+  <rect x="44" y="1232" width="276" height="122" rx="8" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="62" y="1267" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#122e46">Cell</text>
+  <path d="M44 1285 h276" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="62" y="1316" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ loc  ·  CellRaw (x, y)</text>
+  <text x="62" y="1345" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">+ value  ·  int</text>
+  <path d="M320 1067 H406 M768 1067 H864 M182 1175 V1232" stroke="#122e46" stroke-width="2.5" fill="none"/>
+  <path d="M380 1067 l13 -8 13 8 -13 8 Z" fill="#122e46"/>
+  <path d="M838 1067 l13 -8 13 8 -13 8 Z" fill="#122e46"/>
+  <path d="M182 1175 l-8 13 8 13 8 -13 Z" fill="#122e46"/>
+  <text x="326" y="1054" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#122e46">1..*</text>
+  <text x="779" y="1054" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#122e46">1</text>
+  <text x="195" y="1225" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#122e46">1..*</text>
+  <rect x="810" y="1156" width="586" height="198" rx="12" fill="#e5f5ef" stroke="none" stroke-width="2"/>
+  <text x="832" y="1192" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#122e46">Notation</text>
+  <path d="M833 1223 h40" stroke="#006964" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+  <path d="M878 1223 l-12 -7 v14 Z" fill="#006964"/>
+  <text x="890" y="1230" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Uses or returns</text>
+  <path d="M1108 1223 l13 -8 13 8 -13 8 Z" fill="#122e46"/>
+  <path d="M1134 1223 h18" stroke="#122e46" stroke-width="2.5" fill="none"/>
+  <text x="1164" y="1230" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Owns by value</text>
+  <path d="M833 1267 h25" stroke="#2255a6" stroke-width="2.5" fill="none"/>
+  <path d="M876 1267 l-18 -10 v20 Z" fill="white" stroke="#2255a6" stroke-width="2.5"/>
+  <text x="890" y="1274" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Inherits from</text>
+  <text x="1110" y="1274" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">*   Pure virtual method</text>
+  <text x="832" y="1322" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#122e46">+  public  ·  #  protected  ·  −  private</text>
+</svg>

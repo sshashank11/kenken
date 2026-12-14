@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1020" viewBox="0 0 1200 1020" role="img" aria-labelledby="title desc">
+  <title id="title">KenKen generator architecture</title>
+  <desc id="desc">Three difficulty classes specialize iGenerator. PuzzleBuilder creates a square and cage layouts. The generator validates the grid, cages and uniqueness before returning a puzzle. Unsuccessful layouts are retried within a fixed budget.</desc>
+  <rect x="0" y="0" width="1200" height="1020" rx="0" fill="#f7fafc" stroke="none" stroke-width="2"/>
+  <text x="48" y="63" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#122e46">KenKen generator architecture</text>
+  <text x="894" y="60" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#3f586c">C++20   /   4×4 · 5×5 · 6×6</text>
+  <text x="48" y="108" font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#2255a6">01    Choose the difficulty</text>
+  <rect x="48" y="127" width="352" height="98" rx="12" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="68" y="167" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#122e46">GeneratorEasy&lt;S&gt;</text>
+  <text x="68" y="201" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">+  −  ·  Up to 2 cells</text>
+  <rect x="424" y="127" width="352" height="98" rx="12" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="444" y="167" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#122e46">GeneratorMedium&lt;S&gt;</text>
+  <text x="444" y="201" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">+  −  ×  ·  Up to 3 cells</text>
+  <rect x="800" y="127" width="352" height="98" rx="12" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="820" y="167" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#122e46">GeneratorDifficult&lt;S&gt;</text>
+  <text x="820" y="201" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">+  −  ×  ÷  ·  Up to 5 cells</text>
+  <path d="M224 225 V249 H976 V225 M600 225 V267" stroke="#2255a6" stroke-width="2.5" fill="none"/>
+  <path d="M600 280 l-10 -15 h20 Z" fill="white" stroke="#2255a6" stroke-width="2.5"/>
+  <rect x="48" y="281" width="1104" height="105" rx="12" fill="#122e46" stroke="none" stroke-width="2"/>
+  <text x="70" y="323" font-family="Arial, sans-serif" font-size="29" font-weight="bold" fill="#ffffff">iGenerator&lt;S&gt;</text>
+  <text x="70" y="358" font-family="Arial, sans-serif" font-size="21" font-weight="normal" fill="#ffffff">generate(rng) coordinates the entire request.</text>
+  <text x="650" y="322" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#9fdbdb">Virtual methods</text>
+  <text x="650" y="358" font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#ffffff">rules()  and  getDifficulty()</text>
+  <text x="48" y="437" font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#2255a6">02    Build and check one candidate</text>
+  <path d="M60 386 V405 H25 V491 H46" stroke="#122e46" stroke-width="2.5" fill="none"/>
+  <path d="M47 491 l-12 -7 v14 Z" fill="#122e46"/>
+  <rect x="48" y="462" width="332" height="280" rx="12" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="68" y="504" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#122e46">PuzzleBuilder&lt;S&gt;</text>
+  <path d="M68 523 h292" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <rect x="434" y="462" width="332" height="280" rx="12" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="454" y="504" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#122e46">Validation order</text>
+  <path d="M454 523 h292" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <rect x="820" y="462" width="332" height="280" rx="12" fill="#ffffff" stroke="#bed0dc" stroke-width="2"/>
+  <text x="840" y="504" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#122e46">Puzzle&lt;S&gt;</text>
+  <path d="M840 523 h292" stroke="#bed0dc" stroke-width="2.5" fill="none"/>
+  <text x="68" y="560" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#2255a6">fill(index)</text>
+  <text x="68" y="590" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">Backtrack to fill a square.</text>
+  <text x="68" y="633" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#2255a6">tryLayout()</text>
+  <text x="68" y="664" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">Grow connected cages.</text>
+  <text x="68" y="696" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">Retry if layout rules fail.</text>
+  <path d="M380 602 H425" stroke="#3f586c" stroke-width="2.5" fill="none"/>
+  <path d="M433 602 l-12 -7 v14 Z" fill="#3f586c"/>
+  <text x="454" y="557" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006964">GridValidator&lt;S&gt;</text>
+  <text x="454" y="583" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Coverage and Latin square</text>
+  <text x="454" y="623" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006964">CageValidator</text>
+  <text x="454" y="649" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Connectivity and arithmetic</text>
+  <text x="454" y="689" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006964">UniquenessValidator&lt;S&gt;</text>
+  <text x="454" y="715" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Exactly one solution</text>
+  <path d="M766 602 H812" stroke="#006964" stroke-width="2.5" fill="none"/>
+  <path d="M819 602 l-12 -7 v14 Z" fill="#006964"/>
+  <text x="840" y="560" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#006964">Difficulty</text>
+  <text x="840" y="590" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">Keep the selected level.</text>
+  <text x="840" y="633" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#006964">Grid&lt;S&gt;</text>
+  <text x="840" y="664" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">Own the accepted cages.</text>
+  <text x="840" y="696" font-family="Arial, sans-serif" font-size="20" font-weight="normal" fill="#3f586c">Index the solution by cell.</text>
+  <path d="M600 742 V780 H214 V752" stroke="#9c440e" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
+  <path d="M214 743 l-7 12 h14 Z" fill="#9c440e"/>
+  <text x="632" y="786" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#9c440e">Retry if the clues allow multiple solutions.</text>
+  <text x="48" y="850" font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#2255a6">03    Retry limits and errors</text>
+  <rect x="48" y="870" width="1104" height="115" rx="12" fill="#e5f5ef" stroke="none" stroke-width="2"/>
+  <text x="70" y="909" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006964">100 layouts per square</text>
+  <text x="70" y="946" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Reuse the same digits.</text>
+  <text x="418" y="909" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006964">100 squares per request</text>
+  <text x="418" y="946" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Throw on exhaustion.</text>
+  <text x="780" y="909" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006964">Invalid grid or cage</text>
+  <text x="780" y="946" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#3f586c">Propagate the validation error.</text>
+</svg>
