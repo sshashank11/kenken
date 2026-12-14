@@ -1,6 +1,40 @@
 # kenken
 A C++ built Kenken generator engine
 
+## Generating a puzzle
+
+Choose a generator and one of the supported board sizes (4×4, 5×5 or 6×6).
+
+```cpp
+#include "generator/GeneratorMedium.hpp"
+
+GeneratorMedium<PuzzleSize::x5> medium;
+const iGenerator<PuzzleSize::x5>& generator = medium;
+const auto puzzle = generator.generate();
+const auto& cages = puzzle.grid().cages();
+```
+
+| Difficulty | Cells per arithmetic cage | Operations | Single-cell share of all cages |
+| --- | --- | --- | --- |
+| Easy | 2 | +, − | 20–35% |
+| Medium | 2–3 | +, −, × | 5–15% |
+| Difficult | 2–5 | +, −, ×, ÷ | 0–5% |
+
+Every puzzle uses all the operations listed for its level. Subtraction and exact
+division use two cells. The percentage limits apply to whole cages, so difficult
+puzzles on the supported boards have no single-cell clues. Each layout includes
+both horizontal and vertical connections.
+
+Randomized recursive backtracking fills the Latin square and rejects boards where
+every row is a rotation of the first. The generator checks the grid and cage
+definitions, then checks uniqueness using only the clue locations, operations
+and targets. The search stops at a second solution. The selected difficulty
+stays fixed throughout generation.
+
+Pass a seeded `std::mt19937` to `generate(rng)` to reproduce a run with the same
+C++ standard library. If 100 layouts on each of 100 boards fail, generation
+throws `std::runtime_error`.
+
 ## Running the tests
 
 Use Python 3 and a C++20 compiler with support for `<format>`. From the repository
