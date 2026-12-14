@@ -17,6 +17,7 @@ public:
     }
 
     const std::vector<Cell>& getCells() const { return cells_; }
+    Operation getOperation() const { return op_; }
     const int& getTarget() const { return target_; }
 
 private:
