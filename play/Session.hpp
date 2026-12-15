@@ -39,7 +39,21 @@ public:
     user::Solution<S>& answers() { return answers_; }
     const user::Solution<S>& answers() const { return answers_; }
 
-    bool isSolved() const { return puzzle_.grid() == answers_.values(); }
+    // Revealing the answer ends the attempt without editing the player's history.
+    void giveUp()
+    {
+        if (!isSolved())
+            gaveUp_ = true;
+    }
+
+    bool gaveUp() const { return gaveUp_; }
+
+    int displayValueAt(int x, int y) const
+    {
+        return gaveUp_ ? puzzle_.grid().valueAt(x, y) : answers_.valueAt(x, y);
+    }
+
+    bool isSolved() const { return !gaveUp_ && puzzle_.grid() == answers_.values(); }
 
     std::vector<CellRaw> mismatchedCells() const
     {
@@ -52,6 +66,7 @@ private:
     Puzzle<S> puzzle_;
     std::vector<Clue> clues_;
     user::Solution<S> answers_;
+    bool gaveUp_ = false;
 };
 
 } // namespace kenken::play

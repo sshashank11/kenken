@@ -165,12 +165,16 @@ them all before waiting for any result.
 ## Play a session
 
 - Draw each `session.clues()` entry using its `cells`, `target` and `operation`.
-  Each cell is a zero-based row and column. The generated digits stay private.
+  Each cell is a zero-based row and column. Read digits with `session.displayValueAt(x, y)`.
 - Use [`session.answers()`](../user_solution/README.md) for `setValue(x, y, digit)`,
   `erase(x, y)` and `handleKey(key)`. Every session starts with blank cells and
   its own undo history.
 - Call `session.isSolved()` to check completion. `session.mismatchedCells()`
   returns wrong and blank cells in row order.
+- **R** clears all player entries in one undoable step and leaves the timer running.
+- **G** requests confirmation. A second **G** within 1.5 seconds calls `session.giveUp()`,
+  stops the timer and displays the generated digits. The original entries stay intact,
+  editing ends and the attempt is excluded from solve history and best times.
 
 ## Replay from History
 

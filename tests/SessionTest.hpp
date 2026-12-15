@@ -29,6 +29,27 @@ public:
         TS_ASSERT_EQUALS(session.mismatchedCells().size(), 16u);
     }
 
+    void testRevealShowsSolutionWithoutChangingEntriesOrScoring()
+    {
+        const test::GridFixture<S> fixture;
+        kenken::play::Session<S> session(Puzzle<S>(fixture.cages, Difficulty::Easy));
+        auto& answers = session.answers();
+        answers.setValue(0, 1, 2);
+        answers.setValue(2, 3, 1);
+        answers.undo();
+        const auto before = answers.values();
+        TS_ASSERT_EQUALS(session.displayValueAt(0, 1), 2);
+        TS_ASSERT_EQUALS(session.displayValueAt(2, 3), 0);
+        session.giveUp();
+        TS_ASSERT(session.gaveUp());
+        TS_ASSERT(!session.isSolved());
+        TS_ASSERT(answers.values() == before);
+        TS_ASSERT(answers.canRedo());
+        for (int x = 0; x < fixture.N; ++x)
+            for (int y = 0; y < fixture.N; ++y)
+                TS_ASSERT_EQUALS(session.displayValueAt(x, y), fixture.solution[x][y]);
+    }
+
     void testEditsAndHistoryUpdateTheSolvedState()
     {
         const test::GridFixture<S> fixture;
@@ -40,6 +61,9 @@ public:
                 answers.setValue(x, y, fixture.solution[x][y]);
         TS_ASSERT(session.isSolved());
         TS_ASSERT(session.mismatchedCells().empty());
+        session.giveUp();
+        TS_ASSERT(!session.gaveUp());
+        TS_ASSERT(session.isSolved());
 
         answers.setValue(0, 1, 2);
         const std::vector<CellRaw> expected{{0, 1}};

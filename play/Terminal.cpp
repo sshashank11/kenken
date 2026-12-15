@@ -37,7 +37,7 @@ void printBoard(const Session<S>& game, const BoardNavigation& nav, std::ostream
     for (int row = 0; row < n; ++row) {
         out << " " << row + 1 << " ";
         for (int col = 0; col < n; ++col) {
-            const int value = game.answers().valueAt(row, col);
+            const int value = game.displayValueAt(row, col);
             const char label = static_cast<char>('A' + nav.cageAt({row, col}));
             out << " " << label << ":" << (value ? static_cast<char>('0' + value) : '.') << " ";
         }
@@ -68,7 +68,9 @@ int runTerminal(std::istream& input, std::ostream& output)
     AttemptTimer timer;
     output << "KenKen   4 x 4   Easy   " << id << "\n"
            << "Use 1-4 once per row and column. Meet each cage's arithmetic clue.\n"
-           << "Enter row column digit (0 clears), z to undo, y to redo, r to reset, q to quit.\n";
+           << "Enter row column digit (0 clears), z to undo, y to redo, r to reset.\n"
+           << "Enter gg to give up and reveal the solution, or q to quit.\n";
+    bool confirming = false;
     timer.start();
     for (;;) {
         printBoard(game, nav, output);
@@ -82,6 +84,19 @@ int runTerminal(std::istream& input, std::ostream& output)
         std::string line;
         if (!std::getline(input, line) || line == "q" || line == "quit")
             return 0;
+        const bool singleG = line == "g" || line == "G";
+        if ((singleG && confirming) || (line.size() == 2 && line.find_first_not_of("gG") == std::string::npos)) {
+            game.giveUp();
+            timer.finish();
+            output << "Solution revealed. No score recorded.\n";
+            printBoard(game, nav, output);
+            return 0;
+        }
+        confirming = singleG;
+        if (confirming) {
+            output << "Enter g again to give up and reveal the solution.\n";
+            continue;
+        }
         if (line.size() == 1 && line.find_first_of("zZyYrR") != std::string::npos) {
             if (!answers.handleKey(line.front()))
                 output << "No edit available.\n";

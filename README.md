@@ -29,6 +29,7 @@ On macOS, the setup uses Homebrew for raylib and SQLite.
 | Number row, keypad or on-screen key | Enter a digit |
 | Backspace or Delete | Clear the selected cell |
 | R | Clear all entries as one undoable edit. The timer keeps running. |
+| G then G | Press twice within 1.5 seconds to give up and show the solution without scoring |
 | Z / Y | Undo / redo |
 | N | Start a new puzzle with the current settings |
 
@@ -45,6 +46,7 @@ Use `./bin/main --terminal` to select this mode explicitly. It shares the genera
 answer history, timer, cache and database with the desktop game. Each letter
 identifies one cage. Enter a row, column and digit, using 1-based coordinates.
 Use 0 to clear a cell, `r` to clear all entries, `z` or `y` to undo or redo, and `q` to quit.
+Enter `gg` on one line or `g` on two consecutive lines to give up and show the solution.
 
 ```sh
 valgrind --leak-check=full --error-exitcode=1 ./bin/main --terminal

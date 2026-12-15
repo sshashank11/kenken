@@ -146,6 +146,7 @@ struct App {
     AttemptTimer timer;
     BoardNavigation navigation;
     CellRaw cursor{0, 0};
+    double giveUpUntil = 0;
     std::string lastLoggedTime;
 
     std::vector<LogRow> recent;
@@ -235,6 +236,7 @@ struct App {
     // Save before showing the ID and starting the clock. A replay passes its matched ID.
     void activate(AnySession session, std::string knownId = {})
     {
+        giveUpUntil = 0;
         statusUntil = 0;
         active = std::move(session);
         id = std::move(knownId);
@@ -279,6 +281,19 @@ struct App {
         const bool changed = std::visit([&](auto& s) { return op(s.answers()).has_value(); }, *active);
         if (changed)
             checkSolved();
+    }
+
+    void confirmGiveUp()
+    {
+        const double now = GetTime();
+        if (now >= giveUpUntil) {
+            giveUpUntil = now + 1.5;
+            return;
+        }
+        giveUpUntil = 0;
+        statusUntil = 0;
+        std::visit([](auto& s) { s.giveUp(); }, *active);
+        timer.finish();
     }
 
     void checkSolved()
@@ -480,7 +495,7 @@ void board(App& app)
 
     for (int x = 0; x < n; ++x)
         for (int y = 0; y < n; ++y) {
-            const int v = std::visit([&](const auto& s) { return s.answers().valueAt(x, y); }, *app.active);
+            const int v = std::visit([&](const auto& s) { return s.displayValueAt(x, y); }, *app.active);
             if (v)
                 textCentered(fonts.bold, std::to_string(v), {kLeft + y * cs, kBoardY + x * cs + cs * 0.08f, cs, cs},
                              cs * 0.44f, kNeon);
@@ -516,7 +531,9 @@ void footer(App& app)
     const Rectangle line{kLeft, 612, kContent, 40};
     const bool generating = app.generating();
     if (app.active && app.timer.finished() && GetTime() >= app.statusUntil) {
-        const auto msg = "Solved in " + formatTime(app.timer.elapsed());
+        const bool gaveUp = std::visit([](const auto& s) { return s.gaveUp(); }, *app.active);
+        const auto msg = gaveUp ? "Solution revealed  ·  No score recorded"
+                                : "Solved in " + formatTime(app.timer.elapsed());
         const float msgW = textWidth(fonts.bold, msg, 17), btnW = 170, gap = 16;
         const float x = kLeft + (kContent - msgW - gap - btnW) / 2;
         text(fonts.bold, msg, x, line.y + 11, 17, kNeon);
@@ -528,7 +545,9 @@ void footer(App& app)
             app.request();
     } else {
         std::string msg;
-        if (GetTime() < app.statusUntil)
+        if (GetTime() < app.giveUpUntil)
+            msg = "Press G again to give up and reveal the solution";
+        else if (GetTime() < app.statusUntil)
             msg = app.status;
         else if (generating)
             msg = std::format("Generating a {} × {} {} puzzle...", app.size, app.size, difficultyName(app.level));
@@ -539,8 +558,9 @@ void footer(App& app)
 
     if (!app.active)
         return;
-    textCentered(fonts.regular, "Z Undo    Y Redo    Backspace Erase    R Reset    N New puzzle",
-                 {kLeft, 740, kContent, 24}, 13, kDim);
+    const char* shortcuts = app.timer.finished() ? "N New puzzle"
+        : "Z Undo    Y Redo    Backspace Erase    R Reset    GG Give up    N New puzzle";
+    textCentered(fonts.regular, shortcuts, {kLeft, 740, kContent, 24}, 13, kDim);
     const int n = app.boardSize();
     const float gap = 10, kw = (kContent - gap * (n - 1)) / n;
     const bool editable = !app.timer.finished() && !app.dialog;
@@ -556,10 +576,14 @@ void footer(App& app)
 
 void gameKeys(App& app)
 {
+    if (app.dialog || !IsWindowFocused() || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        app.giveUpUntil = 0;
     if (app.dialog)
         return;
     bool jump = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
     const auto handle = [&](int key) {
+        if (key != KEY_G)
+            app.giveUpUntil = 0;
         if (key == KEY_LEFT_SHIFT || key == KEY_RIGHT_SHIFT) {
             jump = true;
             return;
@@ -582,6 +606,7 @@ void gameKeys(App& app)
         case KEY_DELETE:
             app.edit([&](auto& answers) { return answers.erase(app.cursor.x, app.cursor.y); });
             break;
+        case KEY_G: app.confirmGiveUp(); break;
         case KEY_R: app.edit([](auto& answers) { return answers.reset(); }); break;
         case KEY_Z: app.edit([](auto& answers) { return answers.undo(); }); break;
         case KEY_Y: app.edit([](auto& answers) { return answers.redo(); }); break;
