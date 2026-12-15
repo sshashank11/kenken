@@ -1,2 +1,4 @@
 kenken
 data/
+/bin/
+/.deps/

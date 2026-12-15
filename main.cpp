@@ -5,6 +5,8 @@
 #include <cctype>
 #include <chrono>
 #include <cstring>
+#include <cstdlib>
+#include <iostream>
 #include <exception>
 #include <filesystem>
 #include <format>
@@ -16,6 +18,8 @@
 #include <vector>
 
 #include "play/AttemptTimer.hpp"
+#include "play/BoardNavigation.hpp"
+#include "play/Terminal.hpp"
 #include "play/GenerationPool.hpp"
 #include "play/PuzzleCache.hpp"
 #include "play/PuzzleLogger.hpp"
@@ -60,7 +64,7 @@ Font loadFont(const char* name)
         codepoints.push_back(c);
     auto path = std::filesystem::path("play/assets") / name;
     if (!std::filesystem::exists(path))
-        path = std::filesystem::path(GetApplicationDirectory()) / "play/assets" / name;
+        path = std::filesystem::path(GetApplicationDirectory()) / ".." / "play/assets" / name;
     Font font = LoadFontEx(path.string().c_str(), 96, codepoints.data(), static_cast<int>(codepoints.size()));
     GenTextureMipmaps(&font.texture);
     SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
@@ -140,7 +144,8 @@ struct App {
     std::optional<AnySession> active;
     std::string id;
     AttemptTimer timer;
-    int selX = 0, selY = 0;
+    BoardNavigation navigation;
+    CellRaw cursor{0, 0};
     std::string lastLoggedTime;
 
     std::vector<LogRow> recent;
@@ -180,16 +185,28 @@ struct App {
         return ticket.has_value();
     }
 
+    bool generating() const { return !std::holds_alternative<std::monostate>(pending); }
+
+    void restoreSelection()
+    {
+        if (active) {
+            size = boardSize();
+            level = boardLevel();
+        }
+    }
+
     // The current board and clock stay live while the next board generates.
     void request()
     {
-        if (!std::holds_alternative<std::monostate>(pending))
+        if (generating())
             return flash("A puzzle is already generating.");
         const bool queued = size == 4 ? submit<PuzzleSize::x4>()
                           : size == 5 ? submit<PuzzleSize::x5>()
                                       : submit<PuzzleSize::x6>();
-        if (!queued)
+        if (!queued) {
+            restoreSelection();
             flash("The generator is busy. Try again.");
+        }
     }
 
     void poll()
@@ -204,7 +221,8 @@ struct App {
                 try {
                     ready.emplace(future.get());
                 } catch (const std::exception& e) {
-                    flash(std::format("Generation failed ({}). Press Next puzzle to retry.", e.what()), 6);
+                    restoreSelection();
+                    flash(std::format("Generation failed ({}). Press N to retry.", e.what()), 6);
                 }
             }
         }, pending);
@@ -217,13 +235,17 @@ struct App {
     // Save before showing the ID and starting the clock. A replay passes its matched ID.
     void activate(AnySession session, std::string knownId = {})
     {
+        statusUntil = 0;
         active = std::move(session);
         id = std::move(knownId);
         if (id.empty())
             saveBoard();
         size = boardSize();
         level = boardLevel();
-        selX = selY = 0;
+        cursor = {0, 0};
+        navigation = std::visit([&](const auto& s) {
+            return BoardNavigation(size, s.clues());
+        }, *active);
         lastLoggedTime.clear();
         timer.start();
         refreshPanel();
@@ -242,8 +264,8 @@ struct App {
     void refreshPanel()
     {
         try {
-            recent = log.recent(size, level);
-            best = log.best(size, level);
+            recent = log.recent(boardSize(), boardLevel());
+            best = log.best(boardSize(), boardLevel());
         } catch (const std::exception& e) {
             flash(e.what(), 6);
         }
@@ -270,7 +292,7 @@ struct App {
         if (id.empty())
             return;
         try {
-            log.log(id, static_cast<std::size_t>(size), level, elapsed);
+            log.log(id, static_cast<std::size_t>(boardSize()), boardLevel(), elapsed);
             lastLoggedTime = formatTime(elapsed);
             refreshPanel();
         } catch (const std::exception& e) {
@@ -324,6 +346,7 @@ struct App {
 
     void playMatch()
     {
+        pending = std::monostate{}; // A replay takes priority over queued generation.
         activate(std::move(*match), trim(input));
         dialog = false;
         showHistory = false;
@@ -360,7 +383,7 @@ void header(App& app)
 
 void controls(App& app)
 {
-    const bool live = !app.dialog;
+    const bool live = !app.dialog && !app.generating();
     const Rectangle sizeBox{kLeft, 125, 98, 38};
     DrawRectangleRounded(sizeBox, 0.15f, 6, kPanel);
     DrawRectangleRoundedLinesEx(sizeBox, 0.15f, 6, 1, kGridLine);
@@ -368,7 +391,6 @@ void controls(App& app)
     chevron(sizeBox.x + 76, sizeBox.y + 17, kMint);
     if (live && clicked(sizeBox)) {
         app.size = app.size == 6 ? 4 : app.size + 1;
-        app.refreshPanel();
         app.request();
     }
 
@@ -380,7 +402,6 @@ void controls(App& app)
     if (live && clicked(levelBox)) {
         app.level = app.level == Difficulty::Difficult ? Difficulty::Easy
                                                        : static_cast<Difficulty>(static_cast<int>(app.level) + 1);
-        app.refreshPanel();
         app.request();
     }
 
@@ -413,22 +434,20 @@ void board(App& app)
     }
     const int n = app.boardSize();
     const float cs = kBoard / n;
-    const auto& clues = std::visit([](const auto& s) -> const std::vector<Clue>& { return s.clues(); }, *app.active);
-    std::vector<std::vector<int>> cageOf(n, std::vector<int>(n, -1));
-    for (std::size_t i = 0; i < clues.size(); ++i)
-        for (const auto& c : clues[i].cells)
-            cageOf[c.x][c.y] = static_cast<int>(i);
+    const auto& clues = *std::visit([](const auto& s) { return &s.clues(); }, *app.active);
+    const auto& nav = app.navigation;
 
     const bool editable = !app.timer.finished() && !app.dialog && !app.showHistory;
     for (int x = 0; x < n; ++x)
         for (int y = 0; y < n; ++y) {
             const Rectangle r{kLeft + y * cs, kBoardY + x * cs, cs, cs};
-            const bool sel = editable && x == app.selX && y == app.selY;
-            DrawRectangleRec(r, sel ? kSelected : kCell);
+            const bool sel = editable && x == app.cursor.x && y == app.cursor.y;
+            const bool sameCage = editable && nav.cageAt({x, y}) == nav.cageAt(app.cursor);
+            DrawRectangleRec(r, sel ? kSelected : sameCage ? Color{16, 34, 23, 255} : kCell);
             DrawRectangleLinesEx(r, 1, kGridLine);
             if (editable && clicked(r)) {
-                app.selX = x;
-                app.selY = y;
+                app.cursor.x = x;
+                app.cursor.y = y;
             }
         }
 
@@ -436,15 +455,15 @@ void board(App& app)
     for (int x = 0; x < n; ++x)
         for (int y = 0; y < n; ++y) {
             const float left = kLeft + y * cs, top = kBoardY + x * cs;
-            if (y + 1 < n && cageOf[x][y] != cageOf[x][y + 1])
+            if (y + 1 < n && nav.cageAt({x, y}) != nav.cageAt({x, y + 1}))
                 DrawLineEx({left + cs, top}, {left + cs, top + cs}, 3, kMint);
-            if (x + 1 < n && cageOf[x][y] != cageOf[x + 1][y])
+            if (x + 1 < n && nav.cageAt({x, y}) != nav.cageAt({x + 1, y}))
                 DrawLineEx({left, top + cs}, {left + cs, top + cs}, 3, kMint);
         }
     DrawRectangleLinesEx({kLeft - 2, kBoardY - 2, kBoard + 4, kBoard + 4}, 4, kMint);
 
     if (editable)
-        DrawRectangleLinesEx({kLeft + app.selY * cs + 4, kBoardY + app.selX * cs + 4, cs - 8, cs - 8}, 3, kNeon);
+        DrawRectangleLinesEx({kLeft + app.cursor.y * cs + 4, kBoardY + app.cursor.x * cs + 4, cs - 8, cs - 8}, 3, kNeon);
 
     for (const auto& clue : clues) {
         const auto first = *std::min_element(clue.cells.begin(), clue.cells.end(), [](CellRaw a, CellRaw b) {
@@ -495,8 +514,8 @@ void panel(App& app)
 void footer(App& app)
 {
     const Rectangle line{kLeft, 612, kContent, 40};
-    const bool generating = !std::holds_alternative<std::monostate>(app.pending);
-    if (app.active && app.timer.finished()) {
+    const bool generating = app.generating();
+    if (app.active && app.timer.finished() && GetTime() >= app.statusUntil) {
         const auto msg = "Solved in " + formatTime(app.timer.elapsed());
         const float msgW = textWidth(fonts.bold, msg, 17), btnW = 170, gap = 16;
         const float x = kLeft + (kContent - msgW - gap - btnW) / 2;
@@ -514,12 +533,14 @@ void footer(App& app)
         else if (generating)
             msg = std::format("Generating a {} × {} {} puzzle...", app.size, app.size, difficultyName(app.level));
         else if (app.active)
-            msg = std::format("Enter a number from 1 to {}.", app.boardSize());
+            msg = std::format("1-{} to enter   ·   Arrows move   ·   Shift + arrows jump cages", app.boardSize());
         textCentered(fonts.regular, msg, line, 16, kMint);
     }
 
     if (!app.active)
         return;
+    textCentered(fonts.regular, "Z  Undo     Y  Redo     Backspace  Erase     N  New puzzle",
+                 {kLeft, 740, kContent, 24}, 13, kDim);
     const int n = app.boardSize();
     const float gap = 10, kw = (kContent - gap * (n - 1)) / n;
     const bool editable = !app.timer.finished() && !app.dialog;
@@ -529,32 +550,55 @@ void footer(App& app)
         DrawRectangleRoundedLinesEx(key, 0.12f, 6, 1, kGridLine);
         textCentered(fonts.bold, std::to_string(d), key, 26, editable ? kNeon : kDim);
         if (editable && clicked(key))
-            app.edit([&](auto& answers) { return answers.setValue(app.selX, app.selY, d); });
+            app.edit([&](auto& answers) { return answers.setValue(app.cursor.x, app.cursor.y, d); });
     }
 }
 
 void gameKeys(App& app)
 {
-    if (!app.active || app.dialog)
+    if (app.dialog)
         return;
-    const int n = app.boardSize();
-    if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP))
-        app.selX = std::max(0, app.selX - 1);
-    if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))
-        app.selX = std::min(n - 1, app.selX + 1);
-    if (IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT))
-        app.selY = std::max(0, app.selY - 1);
-    if (IsKeyPressed(KEY_RIGHT) || IsKeyPressedRepeat(KEY_RIGHT))
-        app.selY = std::min(n - 1, app.selY + 1);
-    for (int d = 1; d <= n; ++d)
-        if (IsKeyPressed(KEY_ZERO + d) || IsKeyPressed(KEY_KP_0 + d))
-            app.edit([&](auto& answers) { return answers.setValue(app.selX, app.selY, d); });
-    if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressed(KEY_DELETE))
-        app.edit([&](auto& answers) { return answers.erase(app.selX, app.selY); });
-    if (IsKeyPressed(KEY_Z))
-        app.edit([](auto& answers) { return answers.handleKey('z'); });
-    if (IsKeyPressed(KEY_Y))
-        app.edit([](auto& answers) { return answers.handleKey('y'); });
+    bool jump = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
+    const auto handle = [&](int key) {
+        if (key == KEY_LEFT_SHIFT || key == KEY_RIGHT_SHIFT) {
+            jump = true;
+            return;
+        }
+        if (key == KEY_N && !app.generating()) {
+            app.request();
+            return;
+        }
+        if (!app.active || app.timer.finished())
+            return;
+        const auto move = [&](Direction direction) {
+            app.cursor = app.navigation.move(app.cursor, direction, jump);
+        };
+        switch (key) {
+        case KEY_UP: move(Direction::Up); break;
+        case KEY_DOWN: move(Direction::Down); break;
+        case KEY_LEFT: move(Direction::Left); break;
+        case KEY_RIGHT: move(Direction::Right); break;
+        case KEY_BACKSPACE:
+        case KEY_DELETE:
+            app.edit([&](auto& answers) { return answers.erase(app.cursor.x, app.cursor.y); });
+            break;
+        case KEY_Z: app.edit([](auto& answers) { return answers.undo(); }); break;
+        case KEY_Y: app.edit([](auto& answers) { return answers.redo(); }); break;
+        default: {
+            const int digit = key >= KEY_KP_0 ? key - KEY_KP_0 : key - KEY_ZERO;
+            if (digit >= 1 && digit <= app.boardSize())
+                app.edit([&](auto& answers) {
+                    return answers.setValue(app.cursor.x, app.cursor.y, digit);
+                });
+        }
+        }
+    };
+    // A quick tap can start and end between frames. Keep those presses in order.
+    for (int key = GetKeyPressed(); key; key = GetKeyPressed())
+        handle(key);
+    for (int arrow : {KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT})
+        if (IsKeyPressedRepeat(arrow))
+            handle(arrow);
 }
 
 void historyScreen(App& app)
@@ -664,8 +708,37 @@ int main(int argc, char** argv)
     // --screenshot <png> saves the first playable frame and exits (for docs and smoke tests).
     const char* screenshot = argc == 3 && std::strcmp(argv[1], "--screenshot") == 0 ? argv[2] : nullptr;
 
+    bool terminal = argc == 2 && std::strcmp(argv[1], "--terminal") == 0;
+    if (argc != 1 && !terminal && !screenshot) {
+        std::cerr << "Usage: main [--terminal | --screenshot file.png]\n";
+        return 1;
+    }
+#if defined(__linux__)
+    const char* display = std::getenv("DISPLAY");
+    if (!screenshot && (!display || !*display))
+        terminal = true;
+#endif
+    if (terminal) {
+        try {
+            return runTerminal(std::cin, std::cout);
+        } catch (const std::exception& e) {
+            std::cerr << "kenken: " << e.what() << '\n';
+            return 1;
+        }
+    }
+
+#ifdef _WIN32
+    // Double-clicking bin/KenKen.exe should use the same history as running from the root.
+    if (!screenshot) {
+        const auto root = std::filesystem::path(GetApplicationDirectory()) / "..";
+        if (std::filesystem::exists(root / "play/assets"))
+            std::filesystem::current_path(root);
+    }
+#endif
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
     InitWindow(kWidth, kHeight, "kenken");
+    if (!IsWindowReady())
+        return 1;
     SetExitKey(KEY_NULL); // Escape closes dialogs, not the game
     SetTargetFPS(60);
     fonts = {loadFont("AzeretMono-500.ttf"), loadFont("AzeretMono-800.ttf")};
@@ -697,15 +770,26 @@ int main(int argc, char** argv)
                 dialog(app);
             EndDrawing();
 
+            if (screenshot && !app.active && !app.generating()) {
+                std::cerr << app.status << '\n';
+                status = 1;
+                break;
+            }
             if (screenshot && app.active && ++readyFrames == 3) {
                 Image image = LoadImageFromScreen();
-                ExportImage(image, screenshot);
+#ifdef _WIN32
+                // raylib 5.5 reads the scaled desktop size even for a fixed-size framebuffer.
+                if (image.width > kWidth && image.height > kHeight)
+                    ImageCrop(&image, {0, static_cast<float>(image.height - kHeight), kWidth, kHeight});
+#endif
+                if (!ExportImage(image, screenshot))
+                    status = 1;
                 UnloadImage(image);
                 break;
             }
         }
     } catch (const std::exception& e) {
-        TraceLog(LOG_ERROR, "kenken: %s", e.what());
+        std::cerr << "kenken: " << e.what() << '\n';
         status = 1;
     }
 

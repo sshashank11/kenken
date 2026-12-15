@@ -5,20 +5,52 @@ A C++ built Kenken generator engine
 
 [Frontend guide](play/README.md) · [Player answers](user_solution/README.md) · [Timer and PuzzleLogger](play/README.md#timer-and-puzzlelogger)
 
-## Playing the game
+## Build and play
 
-The desktop frontend in [`main.cpp`](main.cpp) uses [raylib](https://www.raylib.com)
-and SQLite. Install raylib (`brew install raylib` on macOS), then build and run from
-the repository root.
+The desktop game uses [raylib](https://www.raylib.com) and SQLite. From the repository
+root on x86-64 Linux, use a C++20 compiler with `<format>` (tested with GCC 13),
+Make, Python 3 and curl or wget. The setup downloads checksum-verified dependencies
+and keeps them in the project. It needs network access on the first run.
 
 ```sh
-make run
+bash SETUP_ONCE.sh
+make exe
+./bin/main
 ```
 
-Click a cell or use the arrow keys, then type or tap a digit. Backspace erases,
-Z undoes and Y redoes. Click the size or difficulty box to cycle it and generate a
-new board. Boards are saved to `data/puzzles/` and solves to `data/puzzle_log.db`.
-`./kenken --screenshot out.png` saves the first playable frame and exits.
+The graphical version uses an X11 display and OpenGL. On Windows with MSYS2 UCRT64
+GCC on PATH, run `.\build-windows.ps1` in PowerShell and open `bin\KenKen.exe`.
+On macOS, the setup uses Homebrew for raylib and SQLite.
+
+| Control | Action |
+| --- | --- |
+| Click a cell or press an arrow key | Move the selection one cell at a time |
+| Shift + arrow | Jump to the first cell of the next cage in that direction |
+| Number row, keypad or on-screen key | Enter a digit |
+| Backspace or Delete | Clear the selected cell |
+| Z / Y | Undo / redo |
+| N | Start a new puzzle with the current settings |
+
+The selected cage is shaded. Movement stops at the edge of the board. Click the
+size or difficulty control to cycle it and start a new game. Saved boards go in
+`data/puzzles/` and solve times go in `data/puzzle_log.db`. Use Paste ID to replay
+a board saved on this device. `./bin/main --screenshot out.png` saves the first
+playable frame and exits.
+
+### Terminal play
+
+On Linux without a display, `./bin/main` automatically starts a 4×4 Easy puzzle.
+Use `./bin/main --terminal` to select this mode explicitly. It shares the generator,
+answer history, timer, cache and database with the desktop game. Each letter
+identifies one cage. Enter a row, column and digit, using 1-based coordinates.
+Enter 0 as the digit to clear a cell, `z` or `y` to undo or redo, and `q` to quit.
+
+```sh
+valgrind --leak-check=full --error-exitcode=1 ./bin/main --terminal
+```
+
+This command checks the terminal path. The desktop path loads graphics drivers
+that can produce additional Valgrind reports on Linux.
 
 ## Generating a puzzle
 
@@ -85,21 +117,18 @@ See [replay from History](play/README.md#replay-from-history) for integration.
 
 ## Running the tests
 
-Use Python 3 and a C++20 compiler with support for `<format>`. From the repository
-root, run the following once to install CxxTest locally.
+The Linux setup installs CxxTest. On other platforms, set `CXXTEST_ROOT` to an
+existing checkout or install it locally with the following command.
 
 ```sh
 git clone --depth 1 https://github.com/CxxTest/cxxtest.git tests/.build/cxxtest
 ```
 
-If you already have a CxxTest checkout, you can set `CXXTEST_ROOT` to its root
-directory and skip the clone.
-
 Run all suites or select one by name.
 
 ```sh
-python tests/run.py
-python tests/run.py GridComparisonTest
+make test
+python3 tests/run.py BoardNavigationTest
 ```
 
 The script generates a runner from `tests/*Test.hpp`, compiles it with `g++` and links SQLite

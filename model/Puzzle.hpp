@@ -43,7 +43,7 @@ public:
     constexpr std::size_t size() const { return static_cast<std::size_t>(S); }
     const Grid<S>& grid() const { return grid_; }
 
-    const Difficulty getDifficulty() const { return d_; }
+    Difficulty getDifficulty() const { return d_; }
 
 private:
     Grid<S> grid_;
