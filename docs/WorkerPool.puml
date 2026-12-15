@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontColor #162E43
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam arrowColor #49667C
+skinparam arrowFontColor #385269
+skinparam arrowFontSize 13
+skinparam activityBorderColor #547188
+skinparam activityBackgroundColor #F3F7FB
+skinparam activityDiamondBackgroundColor #FFE9BE
+skinparam activityDiamondBorderColor #AB813C
+skinparam activityBarColor #385269
+skinparam activityStartColor #25435B
+skinparam activityEndColor #25435B
+skinparam titleFontSize 21
+skinparam padding 4
+
+title KenKen  ·  One request through the worker pool
+
+start
+#D9EAFB:**GenerationPool** captures size, difficulty and optional seed;
+:Wrap the job in a packaged task and get its future.\nLock the queue.;
+if (Blocking submit?) then (yes)
+  :Wait for space or closure.\nRelease the lock while waiting.;
+else (trySubmit)
+  :Check immediately.;
+endif
+switch (Queue state)
+case (closed)
+  #FBE0DF:Throw **logic_error**;
+  stop
+case (open with space)
+  :Append to the ring buffer.\nUnlock and notify one worker;
+case (full on trySubmit)
+  #FBE0DF:Return **nullopt**;
+  stop
+endswitch
+fork
+  #D9EAFB:**Caller** receives the future;
+  #D9EAFB:Poll for readiness while handling input\nor wait for the result;
+fork again
+  #CFF2E8:**One worker** pops the oldest job under lock;
+  #CFF2E8:Unlock and signal a free slot;
+  #CFF2E8:Select the generator and random engine.\nBuild and validate the puzzle;
+  #CFF2E8:Publish the session or exception\nto the future's shared state;
+end fork
+#D9EAFB:**future.get()** returns the session\nor rethrows the exception;
+stop
+@enduml
