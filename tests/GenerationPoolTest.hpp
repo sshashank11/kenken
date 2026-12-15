@@ -100,7 +100,7 @@ public:
         GenerationPool pool(1, 2);
         auto bad = pool.submit<PuzzleSize::x4>(static_cast<Difficulty>(99), 42);
         auto good = pool.submit<PuzzleSize::x4>(Difficulty::Easy, 42);
-        TS_ASSERT_THROWS(bad.get(), const std::invalid_argument&);
+        TS_ASSERT_THROWS((void)bad.get(), const std::invalid_argument&);
         TS_ASSERT(good.get().getDifficulty() == Difficulty::Easy);
     }
 };

@@ -71,7 +71,7 @@ public:
             release.set_value();
 
             TS_ASSERT(status == std::future_status::ready);
-            TS_ASSERT_THROWS(producer.get(), const std::logic_error&);
+            TS_ASSERT_THROWS((void)producer.get(), const std::logic_error&);
             TS_ASSERT_THROWS(pool.trySubmit([] {}), const std::logic_error&);
             running.get();
         }
@@ -82,7 +82,7 @@ public:
     {
         WorkerPool pool(1, 1);
         auto failed = pool.submit([] { throw std::runtime_error("generation failed"); });
-        TS_ASSERT_THROWS(failed.get(), const std::runtime_error&);
+        TS_ASSERT_THROWS((void)failed.get(), const std::runtime_error&);
         auto next = pool.submit([] { return 9; });
         TS_ASSERT_EQUALS(next.get(), 9);
     }

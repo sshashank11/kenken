@@ -19,5 +19,5 @@ suites = sorted(tests.glob("*Test.hpp"))
 subprocess.run([sys.executable, generator, "--error-printer", "--have-eh",
                 "-o", runner, *suites], check=True)
 subprocess.run([os.environ.get("CXX", "g++"), "-std=c++20", "-pthread", "-isystem", cxxtest,
-                runner, "-o", binary], check=True)
+                runner, "-o", binary, "-lsqlite3"], check=True)
 sys.exit(subprocess.call([binary, *sys.argv[1:]]))
