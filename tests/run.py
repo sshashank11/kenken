@@ -11,7 +11,8 @@ build.mkdir(exist_ok=True)
 cxxtest = Path(os.environ.get("CXXTEST_ROOT", build / "cxxtest")).resolve()
 generator = cxxtest / "bin" / "cxxtestgen"
 if not generator.is_file():
-    sys.exit("Set CXXTEST_ROOT or follow the CxxTest setup in README.md.")
+    sys.exit("Set CXXTEST_ROOT to the directory containing bin/cxxtestgen "
+             "or install CxxTest in tests/.build/cxxtest.")
 
 runner = build / "runner.cpp"
 binary = build / ("runner.exe" if os.name == "nt" else "runner")

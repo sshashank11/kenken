@@ -1,0 +1,195 @@
+@startuml
+hide circle
+skinparam genericDisplay old
+skinparam packageStyle rectangle
+skinparam packageBorderColor #D9AF64
+hide empty members
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontColor #162E43
+skinparam classFontStyle bold
+skinparam classFontSize 15
+skinparam classAttributeFontSize 13
+skinparam classBorderColor #547188
+skinparam arrowColor #49667C
+skinparam arrowFontColor #385269
+skinparam arrowFontSize 12
+skinparam nodesep 25
+skinparam ranksep 38
+skinparam linetype polyline
+skinparam padding 2
+skinparam titleFontSize 24
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #FFFFFF
+
+title KenKen  ·  C++20 class diagram
+legend top center
+  <back:#D9EAFB>  Desktop and play  </back>     <back:#CFF2E8>  Generation  </back>     <back:#FFE9BE>  Validation  </back>     <back:#E6E1FC>  Puzzle model  </back>     <back:#FBE0DF>  Storage  </back>
+endlegend
+
+class App #D9EAFB {
+  + request()
+  + activate(session, id)
+  + checkSolved()
+}
+class GenerationPool #CFF2E8 {
+  + submit(level, seed) : future<Session<U+003C>S<U+003E>>
+  + trySubmit(level, seed)
+  + close()
+}
+class WorkerPool #CFF2E8 {
+  + submit(task)
+  + trySubmit(task)
+  + close()
+}
+abstract class "iGenerator<S>" as Gen #CFF2E8 {
+  + generate(rng) : Puzzle<U+003C>S<U+003E>
+  + validate(cages)
+  + {abstract} getDifficulty() : Difficulty
+  # {abstract} rules() : GeneratorRules
+}
+class "GeneratorEasy<S>" as Easy #CFF2E8
+class "GeneratorMedium<S>" as Medium #CFF2E8
+class "GeneratorDifficult<S>" as Hard #CFF2E8
+class GeneratorRules #CFF2E8 {
+  + maxCageSize : int
+  + minSinglePercent : int
+  + maxSinglePercent : int
+  + operations : vector<Operation>
+}
+class "PuzzleBuilder<S>" as Builder #CFF2E8 {
+  + tryLayout() : vector<Cage>
+  - fill(index) : bool
+}
+package Validation #FFFAF0 {
+class "GridValidator<S>" as GV #FFE9BE {
+  + validateDefinition(cages)
+}
+class CageValidator #FFE9BE {
+  + validateDefinition(cells, op, target)
+}
+class "UniquenessValidator<S>" as UV #FFE9BE {
+  + hasUniqueSolution(cages) : bool
+}
+GV -[hidden]down- CageValidator
+CageValidator -[hidden]down- UV
+}
+class "Session<S>" as Session #D9EAFB {
+  + clues()
+  + answers() : Solution<U+003C>S<U+003E>&
+  + isSolved() : bool
+  + giveUp()
+}
+class Clue #D9EAFB {
+  + cells : vector<CellRaw>
+  + operation : Operation
+  + target : int
+}
+class "Solution<S>" as Solution #D9EAFB {
+  + setValue(x, y, value)
+  + erase(x, y)
+  + reset()
+  + undo()
+  + redo()
+}
+class ActionHistory #D9EAFB {
+  + record(action) : bool
+  + undo()
+  + redo()
+}
+class "ActionHistory::Node" as Node #D9EAFB {
+  + previous : weak_ptr<Node>
+  + next : shared_ptr<Node>
+}
+class Action #D9EAFB {
+  + loc : CellRaw
+  + before : int
+  + after : int
+  + cleared : vector<Cell>
+}
+class "Puzzle<S>" as Puzzle #E6E1FC {
+  + grid() : Grid<U+003C>S<U+003E> const&
+  + getDifficulty() : Difficulty
+}
+class "Grid<S>" as Grid #E6E1FC {
+  + cages()
+  + valueAt(x, y) : int
+  + mismatchedCells(reference)
+}
+class Cage #E6E1FC {
+  - target_ : int
+  - op_ : Operation
+  + getCells()
+}
+class Cell #E6E1FC {
+  + loc : CellRaw
+  + value : int
+}
+class BoardNavigation #D9EAFB {
+  + cageAt(cell) : int
+  + move(from, direction, jumpCage)
+}
+class AttemptTimer #D9EAFB {
+  + start()
+  + finish() : bool
+  + elapsed() : milliseconds
+}
+class PuzzleCache #FBE0DF {
+  + store(session) : string
+  + replay(id, level)
+}
+class PuzzleIdGenerator #FBE0DF {
+  - {static} encode(puzzle)
+  - {static} assign(key, tryClaim)
+}
+class PuzzleLogger #FBE0DF {
+  + log(puzzleId, size, level, elapsed)
+  + history() : vector<LogRow>
+  + recent(size, level, limit)
+}
+
+class LogRow #FBE0DF {
+  + puzzleId : string
+  + size : int
+  + difficulty : string
+  + time : string
+}
+
+App *-- GenerationPool
+App *-- "0..1" Session : active
+App *-- PuzzleCache
+App *-- PuzzleLogger
+App *-right- BoardNavigation
+App *-- AttemptTimer
+GenerationPool *-left- WorkerPool
+GenerationPool ..> Gen : selects by difficulty
+GenerationPool .right.> Session : creates
+Gen <|-- Easy
+Gen <|-- Medium
+Gen <|-- Hard
+WorkerPool -[hidden]down- Builder
+Builder <.right. Gen
+Builder *-- GeneratorRules
+Easy -[hidden]right- Medium
+Medium -[hidden]right- Hard
+Hard -[hidden]right- GV
+Gen ..> Validation
+Gen ..> Puzzle : creates
+Session *-- Puzzle
+Session *-- Clue : 1..*
+Session *-- Solution
+Solution *-- ActionHistory
+ActionHistory *-- "0..*" Node
+Node *-- Action
+Puzzle *-- Grid
+Grid *-- "1..*" Cage
+Cage *-- "1..*" Cell
+PuzzleCache .left.> Session : replays
+PuzzleCache ..> PuzzleIdGenerator : assigns ID
+PuzzleLogger ..> LogRow : returns
+
+caption **S** = board size (4, 5 or 6)     •     Filled diamond = ownership     •     Dashed arrow = dependency     •     Hollow triangle = inheritance
+@enduml

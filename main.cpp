@@ -32,7 +32,7 @@ using AnySession = PuzzleCache::AnySession;
 using Pending = std::variant<std::monostate, std::future<Session<PuzzleSize::x4>>,
                              std::future<Session<PuzzleSize::x5>>, std::future<Session<PuzzleSize::x6>>>;
 
-// Palette from play/README.md.
+// Desktop color palette.
 constexpr Color kPage{5, 7, 6, 255};
 constexpr Color kPanel{18, 24, 20, 255};
 constexpr Color kNeon{85, 255, 115, 255};
