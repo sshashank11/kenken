@@ -2,11 +2,8 @@
 
 ## Frontend mockups
 
-Open [KenKen.html](mockups/KenKen.html) locally with the rest of the
-`mockups` folder beside it. The interactive prototype includes 28 puzzles
-and keeps demo results in browser storage. Try **Paste ID** with
-`x5gXUTVCC2` to start a 5×5 replay. The C++ cache and SQLite log belong
-to the application and are separate from this preview.
+Follow the [build and play instructions](../README.md#build-and-play) to run
+the C++ game. To try **Paste ID**, copy an ID from a puzzle saved on your device.
 
 These screens use real boards and case-sensitive IDs from the C++ generator.
 The times are examples. Use black (`#050706`) for the page, charcoal
@@ -102,7 +99,7 @@ use the saved [puzzle ID](../README.md#generating-puzzle-ids) and the attempt's 
 Keep the board and number keys together. Move recent solves below the keys,
 and keep **Paste ID** and **History** in the header.
 
-<img src="mockups/mobile.png" alt="5×5 game on a phone with results below the keypad" width="350">
+![5×5 game on a phone with results below the keypad](mockups/mobile.png)
 
 ## Generation pool
 
