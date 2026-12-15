@@ -25,4 +25,6 @@ struct CellRawHash {
 struct Cell {
     CellRaw loc;
     int value;
+
+    bool operator==(const Cell&) const = default;
 };

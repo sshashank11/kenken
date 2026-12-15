@@ -68,7 +68,7 @@ int runTerminal(std::istream& input, std::ostream& output)
     AttemptTimer timer;
     output << "KenKen   4 x 4   Easy   " << id << "\n"
            << "Use 1-4 once per row and column. Meet each cage's arithmetic clue.\n"
-           << "Enter row column digit (0 clears), z to undo, y to redo, q to quit.\n";
+           << "Enter row column digit (0 clears), z to undo, y to redo, r to reset, q to quit.\n";
     timer.start();
     for (;;) {
         printBoard(game, nav, output);
@@ -82,7 +82,7 @@ int runTerminal(std::istream& input, std::ostream& output)
         std::string line;
         if (!std::getline(input, line) || line == "q" || line == "quit")
             return 0;
-        if (line == "z" || line == "y") {
+        if (line.size() == 1 && line.find_first_of("zZyYrR") != std::string::npos) {
             if (!answers.handleKey(line.front()))
                 output << "No edit available.\n";
             continue;

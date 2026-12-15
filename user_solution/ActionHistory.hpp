@@ -17,7 +17,7 @@ class ActionHistory {
         std::shared_ptr<Node> next;
 
         explicit Node(Action action)
-            : action(action)
+            : action(std::move(action))
         {
         }
     };
@@ -46,11 +46,11 @@ public:
 
     bool record(Action action)
     {
-        if (action.before == action.after)
+        if (action.cleared.empty() && action.before == action.after)
             return false;
 
         // Allocate first so a failed allocation leaves the redo path intact.
-        auto node = std::make_shared<Node>(action);
+        auto node = std::make_shared<Node>(std::move(action));
         while (canRedo())
             popBack();
 
@@ -67,7 +67,7 @@ public:
     {
         if (!canUndo())
             return std::nullopt;
-        const Action action = current_->action;
+        Action action = current_->action;
         current_ = current_->previous.lock();
         return action;
     }
@@ -76,8 +76,10 @@ public:
     {
         if (!canRedo())
             return std::nullopt;
-        current_ = current_ ? current_->next : front_;
-        return current_->action;
+        auto next = current_ ? current_->next : front_;
+        Action action = next->action;
+        current_ = std::move(next);
+        return action;
     }
 
     void clear() noexcept

@@ -28,6 +28,7 @@ On macOS, the setup uses Homebrew for raylib and SQLite.
 | Shift + arrow | Jump to the first cell of the next cage in that direction |
 | Number row, keypad or on-screen key | Enter a digit |
 | Backspace or Delete | Clear the selected cell |
+| R | Clear all entries as one undoable edit. The timer keeps running. |
 | Z / Y | Undo / redo |
 | N | Start a new puzzle with the current settings |
 
@@ -43,7 +44,7 @@ On Linux without a display, `./bin/main` automatically starts a 4×4 Easy puzzle
 Use `./bin/main --terminal` to select this mode explicitly. It shares the generator,
 answer history, timer, cache and database with the desktop game. Each letter
 identifies one cage. Enter a row, column and digit, using 1-based coordinates.
-Enter 0 as the digit to clear a cell, `z` or `y` to undo or redo, and `q` to quit.
+Use 0 to clear a cell, `r` to clear all entries, `z` or `y` to undo or redo, and `q` to quit.
 
 ```sh
 valgrind --leak-check=full --error-exitcode=1 ./bin/main --terminal

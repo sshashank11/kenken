@@ -93,6 +93,46 @@ public:
         TS_ASSERT_EQUALS(answer.valueAt(2, 3), 3);
     }
 
+    void testResetRestoresAllEditedCellsInOneUndo()
+    {
+        Solution4 answer;
+        answer.setValue(0, 1, 2);
+        answer.setValue(0, 1, 4);
+        answer.setValue(1, 2, 3);
+        answer.setValue(3, 3, 1);
+        answer.erase(1, 2);
+        const auto before = answer.values();
+        const auto reset = answer.handleKey('R');
+        TS_ASSERT(reset && reset->type() == kenken::user::ActionType::Reset);
+        TS_ASSERT(reset && reset->cleared.size() == 2);
+        TS_ASSERT(answer.values() == Solution4::Values{});
+        TS_ASSERT(!answer.reset());
+        TS_ASSERT(answer.undo() == reset);
+        TS_ASSERT(answer.values() == before);
+        TS_ASSERT(answer.redo() == reset);
+        TS_ASSERT(answer.values() == Solution4::Values{});
+        answer.undo();
+        answer.undo();
+        TS_ASSERT_EQUALS(answer.valueAt(1, 2), 3);
+    }
+
+    void testResetOnlyDiscardsRedoWhenSomethingWasCleared()
+    {
+        Solution4 answer;
+        answer.setValue(3, 2, 4);
+        answer.undo();
+        TS_ASSERT(!answer.handleKey('r'));
+        TS_ASSERT(answer.canRedo());
+        answer.redo();
+        answer.setValue(0, 1, 1);
+        answer.undo();
+        TS_ASSERT(answer.handleKey('r'));
+        TS_ASSERT(!answer.canRedo());
+        answer.undo();
+        answer.setValue(0, 0, 3);
+        TS_ASSERT(!answer.canRedo());
+    }
+
     void testInvalidInputLeavesAnswersAndHistoryIntact()
     {
         Solution4 answer;

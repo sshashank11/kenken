@@ -539,7 +539,7 @@ void footer(App& app)
 
     if (!app.active)
         return;
-    textCentered(fonts.regular, "Z  Undo     Y  Redo     Backspace  Erase     N  New puzzle",
+    textCentered(fonts.regular, "Z Undo    Y Redo    Backspace Erase    R Reset    N New puzzle",
                  {kLeft, 740, kContent, 24}, 13, kDim);
     const int n = app.boardSize();
     const float gap = 10, kw = (kContent - gap * (n - 1)) / n;
@@ -582,6 +582,7 @@ void gameKeys(App& app)
         case KEY_DELETE:
             app.edit([&](auto& answers) { return answers.erase(app.cursor.x, app.cursor.y); });
             break;
+        case KEY_R: app.edit([](auto& answers) { return answers.reset(); }); break;
         case KEY_Z: app.edit([](auto& answers) { return answers.undo(); }); break;
         case KEY_Y: app.edit([](auto& answers) { return answers.redo(); }); break;
         default: {
