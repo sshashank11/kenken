@@ -3,7 +3,22 @@ A C++ built Kenken generator engine
 
 [Low-level design](docs/low-level-design.md) · [Architecture diagram](docs/architecture.svg) · [Class diagram](docs/classes.svg)
 
-[Frontend guide](play/README.md) · [Player answers](user_solution/README.md) · [Timer and PuzzleLogger TODO](play/README.md#timer-and-puzzlelogger)
+[Frontend guide](play/README.md) · [Player answers](user_solution/README.md) · [Timer and PuzzleLogger](play/README.md#timer-and-puzzlelogger)
+
+## Playing the game
+
+The desktop frontend in [`main.cpp`](main.cpp) uses [raylib](https://www.raylib.com)
+and SQLite. Install raylib (`brew install raylib` on macOS), then build and run from
+the repository root.
+
+```sh
+make run
+```
+
+Click a cell or use the arrow keys, then type or tap a digit. Backspace erases,
+Z undoes and Y redoes. Click the size or difficulty box to cycle it and generate a
+new board. Boards are saved to `data/puzzles/` and solves to `data/puzzle_log.db`.
+`./kenken --screenshot out.png` saves the first playable frame and exits.
 
 ## Generating a puzzle
 
@@ -87,5 +102,5 @@ python tests/run.py
 python tests/run.py GridComparisonTest
 ```
 
-The script generates a runner from `tests/*Test.hpp`, compiles it with `g++`
+The script generates a runner from `tests/*Test.hpp`, compiles it with `g++` and links SQLite
 (override with `CXX`), and runs it. Generated files stay in `tests/.build/`.

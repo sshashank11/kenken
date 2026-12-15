@@ -201,23 +201,20 @@ exceptions separately. If saving fails, retry before logging the attempt.
 
 ## Timer and PuzzleLogger
 
-**Frontend TODO** — Add a timer for every attempt and a SQLite `PuzzleLogger`.
-Keep the timer with the active board so generating the next puzzle in the
-background never resets the current player's clock.
+[`main.cpp`](../main.cpp) implements this with [`AttemptTimer`](AttemptTimer.hpp)
+and [`PuzzleLogger`](PuzzleLogger.hpp). The timer belongs to the active board, so
+generating the next puzzle in the background never resets the current player's clock.
 
-1. **Start on first playable display.** Record `std::chrono::steady_clock::now()`
-   when the player can first enter a digit. Exclude queue and generation time.
-   Use a `std::jthread` to request periodic redraws through the UI event queue.
-   Keep edits and clock state on the UI thread. Compute elapsed time from the
-   clock on each redraw so delayed updates cannot add drift.
-2. **Finish once.** After every successful edit, undo or redo, check
-   `session.isSolved()`. On the first solve, capture the finish time immediately,
-   mark the attempt complete and stop the refresh thread. Join the thread on
-   completion or when leaving the board.
-3. **Log the solve.** Pass the saved ID and final time to `PuzzleLogger` once.
-   For a replay, reuse the matched ID. Insert a new row for every completed
-   attempt. Copying, pasting, looking up an ID, starting or abandoning a game
-   never adds a solve.
+1. **Start on first playable display.** `timer.start()` runs once the new board is
+   saved and shown. Queue and generation time are excluded. raylib redraws every
+   frame on the UI thread and reads the elapsed time from `std::chrono::steady_clock`
+   each time, so no refresh thread is needed and late frames cannot add drift.
+2. **Finish once.** After every successful edit, undo or redo, the app checks
+   `session.isSolved()`. `timer.finish()` returns `true` only the first time,
+   and editing is disabled after that.
+3. **Log the solve.** The saved ID and final time go to `PuzzleLogger::log` once.
+   A replay reuses the matched ID. Every completed attempt inserts a new row.
+   Copying, pasting, looking up an ID, starting or abandoning a game never adds a solve.
 
 ### SQLite record
 
@@ -250,8 +247,8 @@ ORDER BY attempt_id DESC
 LIMIT 6;
 ```
 
-For **Best**, use the same filters without the limit and compare durations
-in milliseconds. If a development database already uses the earlier four-column
+`log.recent(size, difficulty)` runs this query. `log.best(size, difficulty)`
+uses the same filters without the limit and compares durations in milliseconds. If a development database already uses the earlier four-column
 schema, use SQLite's `rowid` for ordering until it is migrated. Running
 `CREATE TABLE IF NOT EXISTS` alone leaves existing columns unchanged.
 
