@@ -106,10 +106,30 @@ The [raylib frontend](main.cpp) draws the board, handles input and checks for a 
 | [Medium](generator/GeneratorMedium.hpp) | 2–3 | +, −, × | 5–15% |
 | [Difficult](generator/GeneratorDifficult.hpp) | 2–5 | +, −, ×, ÷ | 0–5% |
 
-1. **Fill the solution.** [`PuzzleBuilder`](generator/PuzzleBuilder.hpp) shuffles the candidate digits and uses recursive backtracking. Bit masks track which digits each row and column already contains. The builder rejects a square if every row is a rotation of the first.
+1. **Fill the solution.** [`PuzzleBuilder`](generator/PuzzleBuilder.hpp) uses [recursive backtracking](#cyclic-latin-squares-and-recursive-backtracking) to build a Latin square and reject grids where every row is a rotation of the first.
 2. **Grow the cages.** Starting from unused cells, the builder adds neighbors that share an edge. It picks a legal operation and computes its target from the hidden digits. Subtraction uses an absolute difference. Division requires an exact quotient. Both use two cells.
 3. **Check the layout.** The board must have horizontal and vertical connections, every operation required by its level, and the right share of single-cell cages. A single cell displays its value as the target.
 4. **Verify the clues.** The generator checks the candidate and counts solutions. If a layout misses the rules or has multiple solutions, it can try a new partition of the same square. It allows up to 100 layouts per square and 100 squares before throwing `std::runtime_error`.
+
+### Cyclic Latin squares and recursive backtracking
+
+Both grids below are **Latin squares**. Each digit appears exactly once in every row and column. The generator calls the left grid **cyclic** because its rows are all rotations of `1 2 3 4`, shifted left by 0, 2, 1 and 3 places. Once you know the first row and spot the pattern, you can fill any other row from its first digit alone, without using the cage clues.
+
+```text
+Cyclic           After backtracking
+1 2 3 4          1 2 3 4
+3 4 1 2          3 4 1 2
+2 3 4 1          2 1 4 3
+4 1 2 3          4 3 2 1
+```
+
+Shuffling the digits can still produce the grid on the left. The generator uses a rotation check to decide when to backtrack.
+
+1. **Try a digit.** [`fill(index)`](generator/PuzzleBuilder.hpp) visits cells in row order. It shuffles the candidates, places a digit unused in that row and column, marks it in both bit masks and calls `fill(index + 1)`.
+2. **Check for rotations.** Once the grid is full, `fill()` returns `!cyclic()`. For each later row, `cyclic()` finds its starting digit in the first row and compares the digits in order, wrapping around at the end. Every comparison succeeds on the left, so `fill()` returns `false`.
+3. **Try another choice.** When a recursive call fails, its caller clears the digit's bit in both masks and tries the next candidate. In this example, the last six cells have no alternative. At row 3, column 2, the search can replace `3` with `1` and refill the remaining cells. The new row `2 1 4 3` breaks the pattern because a rotation starting with `2` would continue with `3`.
+
+The [generator tests](tests/GeneratorTest.hpp) check that at least one row breaks the pattern for each of the nine size and difficulty combinations. After the generator builds the cages, a separate [uniqueness check](validation/UniquenessValidator.hpp) verifies that the clues allow exactly one solution.
 
 ### What the validators check
 
